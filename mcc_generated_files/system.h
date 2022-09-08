@@ -43,7 +43,7 @@
 */
 
 #ifndef _XTAL_FREQ
-#define _XTAL_FREQ  3685000UL
+#define _XTAL_FREQ  7370000UL
 #endif
 
 #include "xc.h"

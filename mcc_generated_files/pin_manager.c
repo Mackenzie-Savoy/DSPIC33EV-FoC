@@ -62,14 +62,14 @@ void PIN_MANAGER_Initialize (void)
      * Setting the Output Latch SFR(s)
      ***************************************************************************/
     LATA = 0x0000;
-    LATB = 0x0000;
+    LATB = 0xA800;
     LATC = 0x0000;
 
     /****************************************************************************
      * Setting the GPIO Direction SFR(s)
      ***************************************************************************/
     TRISA = 0x0117;
-    TRISB = 0xFFFD;
+    TRISB = 0x03FD;
     TRISC = 0x0101;
 
     /****************************************************************************
@@ -101,8 +101,8 @@ void PIN_MANAGER_Initialize (void)
      ***************************************************************************/
     __builtin_write_OSCCONL(OSCCON & 0xbf); // unlock PPS
 
-    RPINR18bits.U1RXR = 0x0030;    //RC0->UART1:U1RX
     RPOR5bits.RP49R = 0x0001;    //RC1->UART1:U1TX
+    RPINR18bits.U1RXR = 0x0030;    //RC0->UART1:U1RX
 
     __builtin_write_OSCCONL(OSCCON | 0x40); // lock PPS
 }

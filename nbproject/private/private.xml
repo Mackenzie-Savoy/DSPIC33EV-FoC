@@ -3,8 +3,11 @@
     <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
     <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
         <group>
-            <file>file:/C:/Users/Mackenzie%20Savoy/MPLABXProjects/Apple.X/main.c</file>
-            <file>file:/C:/Users/Mackenzie%20Savoy/MPLABXProjects/Apple.X/mcc_generated_files/system.c</file>
+            <file>file:/C:/Users/Macke/MPLABXProjects/Apple.X/nbproject/Makefile-default.mk</file>
+            <file>file:/C:/Users/Macke/MPLABXProjects/Apple.X/main.c</file>
+            <file>file:/C:/Users/Macke/MPLABXProjects/Apple.X/svpwm.h</file>
+            <file>file:/C:/Users/Macke/MPLABXProjects/Apple.X/mcc_generated_files/pin_manager.h</file>
+            <file>file:/C:/Users/Macke/MPLABXProjects/Apple.X/svpwm.c</file>
         </group>
     </open-files>
 </project-private>

@@ -1,30 +1,30 @@
-Microchip Technology Inc, v2.00 (B)
+Microchip Technology Inc, v1.61 (B)
 
 Tool Name:
-  c:\program files\microchip\xc16\v2.00\bin\bin\..\bin/elf-ld.exe
+  c:\program files\microchip\xc16\v1.61\bin\bin\..\bin/elf-ld.exe
 
 Command:
-  -TC:\\Users\\MACKEN~1\\AppData\\Local\\Temp\\tmp00003314.00 \
-  -TC:\\Users\\MACKEN~1\\AppData\\Local\\Temp\\tmp00003314.01 \
-  -TC:\\Users\\MACKEN~1\\AppData\\Local\\Temp\\tmp00003314.02 \
-  -TC:\\Users\\MACKEN~1\\AppData\\Local\\Temp\\tmp00003314.03 \
-  -TC:\\Users\\MACKEN~1\\AppData\\Local\\Temp\\tmp00003314.04 \
-  -TC:\\Users\\MACKEN~1\\AppData\\Local\\Temp\\tmp00003314.05 \
-  -TC:\\Users\\MACKEN~1\\AppData\\Local\\Temp\\tmp00003314.06 \
+  -TC:\\Users\\Macke\\AppData\\Local\\Temp\\tmp000045c0.00 \
+  -TC:\\Users\\Macke\\AppData\\Local\\Temp\\tmp000045c0.01 \
+  -TC:\\Users\\Macke\\AppData\\Local\\Temp\\tmp000045c0.02 \
+  -TC:\\Users\\Macke\\AppData\\Local\\Temp\\tmp000045c0.03 \
+  -TC:\\Users\\Macke\\AppData\\Local\\Temp\\tmp000045c0.04 \
+  -TC:\\Users\\Macke\\AppData\\Local\\Temp\\tmp000045c0.05 \
+  -TC:\\Users\\Macke\\AppData\\Local\\Temp\\tmp000045c0.06 \
   -p33EV32GM103 \
   --mdfp=C:/Program Files/Microchip/MPLABX/v6.00/packs/Microchip/dsPIC33EV-GM-00X-10X_DFP/1.3.79/xc16 \
   -o \
   dist/default/debug/Apple.X.debug.elf \
-  -Lc:/program files/microchip/xc16/v2.00/bin/bin/.. \
+  -Lc:/program files/microchip/xc16/v1.61/bin/bin/.. \
   -LC:/Program Files/Microchip/MPLABX/v6.00/packs/Microchip/dsPIC33EV-GM-00X-10X_DFP/1.3.79/xc16/bin/../support/dsPIC33E/gld \
-  -Lc:/program files/microchip/xc16/v2.00/bin/bin/../../lib \
-  -Lc:/program files/microchip/xc16/v2.00/bin/bin/../../support/PIC24E/gld \
-  -Lc:/program files/microchip/xc16/v2.00/bin/bin/../../support/PIC24F/gld \
-  -Lc:/program files/microchip/xc16/v2.00/bin/bin/../../support/PIC24H/gld \
-  -Lc:/program files/microchip/xc16/v2.00/bin/bin/../../support/dsPIC30F/gld \
-  -Lc:/program files/microchip/xc16/v2.00/bin/bin/../../support/dsPIC33C/gld \
-  -Lc:/program files/microchip/xc16/v2.00/bin/bin/../../support/dsPIC33E/gld \
-  -Lc:/program files/microchip/xc16/v2.00/bin/bin/../../support/dsPIC33F/gld \
+  -Lc:/program files/microchip/xc16/v1.61/bin/bin/../../lib \
+  -Lc:/program files/microchip/xc16/v1.61/bin/bin/../../support/PIC24E/gld \
+  -Lc:/program files/microchip/xc16/v1.61/bin/bin/../../support/PIC24F/gld \
+  -Lc:/program files/microchip/xc16/v1.61/bin/bin/../../support/PIC24H/gld \
+  -Lc:/program files/microchip/xc16/v1.61/bin/bin/../../support/dsPIC30F/gld \
+  -Lc:/program files/microchip/xc16/v1.61/bin/bin/../../support/dsPIC33C/gld \
+  -Lc:/program files/microchip/xc16/v1.61/bin/bin/../../support/dsPIC33E/gld \
+  -Lc:/program files/microchip/xc16/v1.61/bin/bin/../../support/dsPIC33F/gld \
   build/default/debug/mcc_generated_files/interrupt_manager.o \
   build/default/debug/mcc_generated_files/clock.o \
   build/default/debug/mcc_generated_files/pin_manager.o \
@@ -32,15 +32,16 @@ Command:
   build/default/debug/mcc_generated_files/traps.o \
   build/default/debug/mcc_generated_files/system.o \
   build/default/debug/mcc_generated_files/mcc.o \
-  build/default/debug/main.o \
+  build/default/debug/mcc_generated_files/uart1.o \
   build/default/debug/mcc_generated_files/pwm.o \
+  build/default/debug/main.o \
   --local-stack \
   --defsym=__MPLAB_BUILD=1 \
   --defsym=__MPLAB_DEBUG=1 \
   --defsym=__DEBUG=1 \
   -Tp33EV32GM103.gld.07 \
   --stack=16 \
-  --check-sections \
+  --no-check-sections \
   --data-init \
   --pack-data \
   --handles \
@@ -55,21 +56,23 @@ Command:
   --memorysummary \
   dist/default/debug/memoryfile.xml \
   -start-group \
-  --library=c99-pic30-elf \
+  --library=lega-pic30-elf \
   --library=m-elf \
-  --library=c99-elf \
+  --library=lega-c-elf \
   -end-group \
 
 
 Optional library libp33EV32GM103.a not found
 Archive member included because of file (symbol)
 
-c:/program files/microchip/xc16/v2.00/bin/bin/../../lib\libc99-pic30-elf.a(crt0_extendedep.o)
+c:/program files/microchip/xc16/v1.61/bin/bin/../../lib\liblega-pic30-elf.a(crt0_extendedep.o)
                               (__resetPRI)
-c:/program files/microchip/xc16/v2.00/bin/bin/../../lib\libc99-pic30-elf.a(data_init_extended.o)
-                              c:/program files/microchip/xc16/v2.00/bin/bin/../../lib\libc99-pic30-elf.a(crt0_extendedep.o) (__data_init_extended)
-c:/program files/microchip/xc16/v2.00/bin/bin/../../lib\libc99-pic30-elf.a(crt_start_mode_normalep.Meo)
+c:/program files/microchip/xc16/v1.61/bin/bin/../../lib\liblega-pic30-elf.a(data_init_extended.o)
+                              c:/program files/microchip/xc16/v1.61/bin/bin/../../lib\liblega-pic30-elf.a(crt0_extendedep.o) (__data_init_extended)
+c:/program files/microchip/xc16/v1.61/bin/bin/../../lib\liblega-pic30-elf.a(crt_start_mode_normalep.Leo)
                               (__crt_start_mode_normal)
+c:/program files/microchip/xc16/v1.61/bin/bin/../../lib\liblega-c-elf.a(memcpy.EP_eo)
+                              build/default/debug/main.o (_memcpy)
 
 
 Selected CodeGuard Options:
@@ -93,7 +96,7 @@ CodeGuard RAM Memory:
   boot    (none)
 
 
-xc16-ld 2.00 (B)
+xc16-ld 1.61 (B)
 
 Default Code Model: Small
 Default Data Model: Small
@@ -103,12 +106,13 @@ Default Scalar Model: Small
 
 section                    address   length (PC units)   length (bytes) (dec)
 -------                    -------   -----------------   --------------------
-.text                        0x200               0x20e           0x315  (789)
-.text                        0x40e               0x342           0x4e3  (1251)
-.dinit                       0x750                0x16            0x21  (33)
-.text                        0x766                 0x6             0x9  (9)
+.text                        0x200               0x246           0x369  (873)
+.const                       0x446                 0xc            0x12  (18)
+.text                        0x452               0x516           0x7a1  (1953)
+.dinit                       0x968                0x1c            0x2a  (42)
+.text                        0x984                0x2a            0x3f  (63)
 
-                 Total "program" memory used (bytes):          0x822  (2082) 6%
+                 Total "program" memory used (bytes):          0xb85  (2949) 8%
 
 
 "data" Memory  [Origin = 0x1000, Length = 0x1000]
@@ -122,10 +126,11 @@ reserve_data_0x1020         0x1020                 0x2             0x2  (2)
 reserve_data_0x1022         0x1022                 0x2             0x2  (2)
 reserve_data_0x1024         0x1024                 0x4             0x4  (4)
 reserve_data_0x1028         0x1028                0x28            0x28  (40)
-.nbss                       0x1050                   0            0x24  (36)
-.ndata                      0x1074                   0             0x2  (2)
+.nbss                       0x1050                   0           0x12e  (302)
+.ndata                      0x117e                   0             0x2  (2)
+.nbss                       0x1180                   0             0x2  (2)
 
-                 Total "data" memory used (bytes):           0x76  (118) 2%
+                 Total "data" memory used (bytes):          0x182  (386) 9%
 
 
 Dynamic Memory Usage
@@ -133,20 +138,30 @@ Dynamic Memory Usage
 region                     address                      maximum length  (dec)
 ------                     -------                      ---------------------
 heap                             0                                   0  (0)
-stack                       0x1076                               0xf8a  (3978)
+stack                       0x1182                               0xe7e  (3710)
 
-                 Maximum dynamic memory (bytes):          0xf8a  (3978)
+                 Maximum dynamic memory (bytes):          0xe7e  (3710)
 
 Info: Project is using a large data memory model when small data memory model is sufficient.
 
 
 External Symbols in Data Memory (by address):
 
-                    0x1070                  _tim
+                    0x1050                  _tim
+                    0x1054                  _msg
+                    0x1154                  _amp
+                    0x1156                  _angle
+                    0x1158                  _duty_c
+                    0x115a                  _bigind
 
 External Symbols in Data Memory (by name):
 
-                    0x1070                  _tim
+                    0x1154                  _amp
+                    0x1156                  _angle
+                    0x115a                  _bigind
+                    0x1158                  _duty_c
+                    0x1054                  _msg
+                    0x1050                  _tim
 
 External Symbols in Program Memory (by address):
 
@@ -154,55 +169,79 @@ External Symbols in Program Memory (by address):
                   0x00023c                  __psv_init
                   0x000248                  __data_init
                   0x000248                  __data_init_extended
-                  0x0002fa                  __OscillatorFail
-                  0x00031a                  __StackError
-                  0x00033c                  __AddressError
-                  0x00035c                  __MathError
-                  0x00037c                  __DMACError
-                  0x00039c                  __HardTrapError
-                  0x0003bc                  __SoftTrapError
-                  0x000408                  __DefaultInterrupt
-                  0x00040e                  _RESET_GetCause
-                  0x000532                  _RESET_CauseClearAll
-                  0x00053a                  _PWM_Initialize
-                  0x0005f0                  _PWM_SpecialEvent_Tasks
-                  0x00060a                  _PWM_Generator1_Tasks
-                  0x000624                  _PWM_Generator2_Tasks
-                  0x00063e                  _PWM_Generator3_Tasks
-                  0x000652                  _main
-                  0x000692                  _CLOCK_Initialize
-                  0x0006ce                  _PIN_MANAGER_Initialize
-                  0x000722                  _SYSTEM_Initialize
-                  0x000766                  _INTERRUPT_Initialize
+                  0x0002fe                  __OscillatorFail
+                  0x00031e                  __StackError
+                  0x000340                  __AddressError
+                  0x000360                  __MathError
+                  0x000380                  __DMACError
+                  0x0003a0                  __HardTrapError
+                  0x0003c0                  __SoftTrapError
+                  0x00040c                  __PWMSpEventMatchInterrupt
+                  0x000432                  __DefaultInterrupt
+                  0x000438                  _memcpy
+                  0x0004e4                  _send_string
+                  0x0004fe                  _main
+                  0x00059e                  _PWM_Initialize
+                  0x00066a                  _PWM_SetSpecialEventInterruptHandler
+                  0x00067c                  _PWM_Generator1_Tasks
+                  0x000696                  _PWM_Generator2_Tasks
+                  0x0006b0                  _PWM_Generator3_Tasks
+                  0x0006c4                  _RESET_GetCause
+                  0x0007d0                  _RESET_CauseClearAll
+                  0x0007d8                  _UART1_Initialize
+                  0x0007ec                  _UART1_Read
+                  0x00080a                  _UART1_Write
+                  0x000822                  _UART1_IsRxReady
+                  0x00083a                  _UART1_IsTxReady
+                  0x00085c                  _UART1_IsTxDone
+                  0x000874                  _UART1_StatusGet
+                  0x00087c                  _UART1_Enable
+                  0x000886                  _UART1_Disable
+                  0x000890                  _PIN_MANAGER_Initialize
+                  0x0008f8                  _CLOCK_Initialize
+                  0x000952                  _SYSTEM_Initialize
+                  0x00099e                  _INTERRUPT_Initialize
                   0x005780                  __FSEC.sec
 
 External Symbols in Program Memory (by name):
 
-                  0x000692                  _CLOCK_Initialize
-                  0x000766                  _INTERRUPT_Initialize
-                  0x0006ce                  _PIN_MANAGER_Initialize
-                  0x00060a                  _PWM_Generator1_Tasks
-                  0x000624                  _PWM_Generator2_Tasks
-                  0x00063e                  _PWM_Generator3_Tasks
-                  0x00053a                  _PWM_Initialize
-                  0x0005f0                  _PWM_SpecialEvent_Tasks
-                  0x000532                  _RESET_CauseClearAll
-                  0x00040e                  _RESET_GetCause
-                  0x000722                  _SYSTEM_Initialize
-                  0x00033c                  __AddressError
-                  0x00037c                  __DMACError
-                  0x000408                  __DefaultInterrupt
+                  0x0008f8                  _CLOCK_Initialize
+                  0x00099e                  _INTERRUPT_Initialize
+                  0x000890                  _PIN_MANAGER_Initialize
+                  0x00067c                  _PWM_Generator1_Tasks
+                  0x000696                  _PWM_Generator2_Tasks
+                  0x0006b0                  _PWM_Generator3_Tasks
+                  0x00059e                  _PWM_Initialize
+                  0x00066a                  _PWM_SetSpecialEventInterruptHandler
+                  0x0007d0                  _RESET_CauseClearAll
+                  0x0006c4                  _RESET_GetCause
+                  0x000952                  _SYSTEM_Initialize
+                  0x000886                  _UART1_Disable
+                  0x00087c                  _UART1_Enable
+                  0x0007d8                  _UART1_Initialize
+                  0x000822                  _UART1_IsRxReady
+                  0x00085c                  _UART1_IsTxDone
+                  0x00083a                  _UART1_IsTxReady
+                  0x0007ec                  _UART1_Read
+                  0x000874                  _UART1_StatusGet
+                  0x00080a                  _UART1_Write
+                  0x000340                  __AddressError
+                  0x000380                  __DMACError
+                  0x000432                  __DefaultInterrupt
                   0x005780                  __FSEC.sec
-                  0x00039c                  __HardTrapError
-                  0x00035c                  __MathError
-                  0x0002fa                  __OscillatorFail
-                  0x0003bc                  __SoftTrapError
-                  0x00031a                  __StackError
+                  0x0003a0                  __HardTrapError
+                  0x000360                  __MathError
+                  0x0002fe                  __OscillatorFail
+                  0x00040c                  __PWMSpEventMatchInterrupt
+                  0x0003c0                  __SoftTrapError
+                  0x00031e                  __StackError
                   0x000248                  __data_init
                   0x000248                  __data_init_extended
                   0x00023c                  __psv_init
                   0x000200                  __resetPRI
-                  0x000652                  _main
+                  0x0004fe                  _main
+                  0x000438                  _memcpy
+                  0x0004e4                  _send_string
 
 Memory Configuration
 
@@ -271,13 +310,14 @@ LOAD build/default/debug/mcc_generated_files/reset.o
 LOAD build/default/debug/mcc_generated_files/traps.o
 LOAD build/default/debug/mcc_generated_files/system.o
 LOAD build/default/debug/mcc_generated_files/mcc.o
-LOAD build/default/debug/main.o
+LOAD build/default/debug/mcc_generated_files/uart1.o
 LOAD build/default/debug/mcc_generated_files/pwm.o
+LOAD build/default/debug/main.o
                     0x0001                  __MPLAB_BUILD = 0x1
                     0x0001                  __MPLAB_DEBUG = 0x1
                     0x0001                  __DEBUG = 0x1
 LOAD p33EV32GM103
-LOAD c:/program files/microchip/xc16/v2.00/bin/bin/../../lib\libfx-elf.a
+LOAD c:/program files/microchip/xc16/v1.61/bin/bin/../../lib\libfx-elf.a
                     0x5780                  __FSEC = 0x5780
                     0x5790                  __FBSLIM = 0x5790
                     0x5798                  __FOSCSEL = 0x5798
@@ -306,37 +346,41 @@ LOAD c:/program files/microchip/xc16/v2.00/bin/bin/../../lib\libfx-elf.a
                   0x000002          0x2 SHORT 0x0 ((ABSOLUTE (__reset) >> 0x10) & 0x7f)
                   0x000003          0x2 SHORT 0x0
 
-.text             0x000200        0x20e
+.text             0x000200        0x246
  *(.init)
- .init            0x000200         0x48 c:/program files/microchip/xc16/v2.00/bin/bin/../../lib\libc99-pic30-elf.a(crt0_extendedep.o)
+ .init            0x000200         0x48 c:/program files/microchip/xc16/v1.61/bin/bin/../../lib\liblega-pic30-elf.a(crt0_extendedep.o)
                   0x000200                  __resetPRI
                   0x000200                  __reset
                   0x00023c                  __psv_init
- .init            0x000248         0xb2 c:/program files/microchip/xc16/v2.00/bin/bin/../../lib\libc99-pic30-elf.a(data_init_extended.o)
+ .init            0x000248         0xb2 c:/program files/microchip/xc16/v1.61/bin/bin/../../lib\liblega-pic30-elf.a(data_init_extended.o)
                   0x000248                  __data_init
                   0x000248                  __data_init_extended
  *(.user_init)
  *(.handle)
  *(.isr*)
  .isrerror_handler
-                  0x0002fa        0x10e build/default/debug/mcc_generated_files/traps.o
-                  0x0002fa                  __OscillatorFail
-                  0x00031a                  __StackError
-                  0x00033c                  __AddressError
-                  0x00035c                  __MathError
-                  0x00037c                  __DMACError
-                  0x00039c                  __HardTrapError
-                  0x0003bc                  __SoftTrapError
- .isr             0x000408          0x4 default_isr
-                  0x000408                  __DefaultInterrupt
+                  0x0002fe        0x10e build/default/debug/mcc_generated_files/traps.o
+                  0x0002fe                  __OscillatorFail
+                  0x00031e                  __StackError
+                  0x000340                  __AddressError
+                  0x000360                  __MathError
+                  0x000380                  __DMACError
+                  0x0003a0                  __HardTrapError
+                  0x0003c0                  __SoftTrapError
+ .isr.text        0x00040c         0x26 build/default/debug/mcc_generated_files/pwm.o
+                  0x00040c                  __PWMSpEventMatchInterrupt
+ .isr             0x000432          0x4 default_isr
+                  0x000432                  __DefaultInterrupt
  *(.libc)
  *(.libm)
  *(.libdsp)
  *(.lib*)
  .libpic30_crt_start_mode
-                  0x00040c          0x2 c:/program files/microchip/xc16/v2.00/bin/bin/../../lib\libc99-pic30-elf.a(crt_start_mode_normalep.Meo)
-                  0x00040c                  __crt_start_mode
-                  0x00040c                  __crt_start_mode_normal
+                  0x000436          0x2 c:/program files/microchip/xc16/v1.61/bin/bin/../../lib\liblega-pic30-elf.a(crt_start_mode_normalep.Leo)
+                  0x000436                  __crt_start_mode
+                  0x000436                  __crt_start_mode_normal
+ .libc.memcpy     0x000438          0xe c:/program files/microchip/xc16/v1.61/bin/bin/../../lib\liblega-c-elf.a(memcpy.EP_eo)
+                  0x000438                  _memcpy
 
 usercode
  *(usercode)
@@ -388,43 +432,46 @@ __FALTREG
 .comment
  *(.comment)
 
-.debug_info       0x000000       0x49f5
+.debug_info       0x000000       0x6d50
  *(.debug_info)
- .debug_info      0x000000        0x159 build/default/debug/mcc_generated_files/interrupt_manager.o
- .debug_info      0x000159        0x2c9 build/default/debug/mcc_generated_files/clock.o
- .debug_info      0x000422        0x3b6 build/default/debug/mcc_generated_files/pin_manager.o
- .debug_info      0x0007d8        0x48d build/default/debug/mcc_generated_files/reset.o
- .debug_info      0x000c65        0x62b build/default/debug/mcc_generated_files/traps.o
- .debug_info      0x001290       0x19de build/default/debug/mcc_generated_files/system.o
- .debug_info      0x002c6e        0x31e build/default/debug/main.o
- .debug_info      0x002f8c       0x1a69 build/default/debug/mcc_generated_files/pwm.o
+ .debug_info      0x000000        0x2f0 build/default/debug/mcc_generated_files/interrupt_manager.o
+ .debug_info      0x0002f0        0x2bf build/default/debug/mcc_generated_files/clock.o
+ .debug_info      0x0005af        0x6b2 build/default/debug/mcc_generated_files/pin_manager.o
+ .debug_info      0x000c61        0x483 build/default/debug/mcc_generated_files/reset.o
+ .debug_info      0x0010e4        0x621 build/default/debug/mcc_generated_files/traps.o
+ .debug_info      0x001705       0x19d4 build/default/debug/mcc_generated_files/system.o
+ .debug_info      0x0030d9        0x6d1 build/default/debug/mcc_generated_files/uart1.o
+ .debug_info      0x0037aa       0x1b40 build/default/debug/mcc_generated_files/pwm.o
+ .debug_info      0x0052ea       0x1a66 build/default/debug/main.o
  *(.gnu.linkonce.wi.*)
 
-.debug_abbrev     0x000000        0x5ac
+.debug_abbrev     0x000000        0x8e6
  *(.debug_abbrev)
- .debug_abbrev    0x000000         0x34 build/default/debug/mcc_generated_files/interrupt_manager.o
- .debug_abbrev    0x000034         0x59 build/default/debug/mcc_generated_files/clock.o
- .debug_abbrev    0x00008d         0x59 build/default/debug/mcc_generated_files/pin_manager.o
- .debug_abbrev    0x0000e6         0xf6 build/default/debug/mcc_generated_files/reset.o
- .debug_abbrev    0x0001dc        0x10d build/default/debug/mcc_generated_files/traps.o
- .debug_abbrev    0x0002e9        0x13a build/default/debug/mcc_generated_files/system.o
- .debug_abbrev    0x000423          0x1 build/default/debug/mcc_generated_files/mcc.o
- .debug_abbrev    0x000424         0xae build/default/debug/main.o
- .debug_abbrev    0x0004d2         0xda build/default/debug/mcc_generated_files/pwm.o
+ .debug_abbrev    0x000000         0xb4 build/default/debug/mcc_generated_files/interrupt_manager.o
+ .debug_abbrev    0x0000b4         0x59 build/default/debug/mcc_generated_files/clock.o
+ .debug_abbrev    0x00010d         0xc5 build/default/debug/mcc_generated_files/pin_manager.o
+ .debug_abbrev    0x0001d2         0xf6 build/default/debug/mcc_generated_files/reset.o
+ .debug_abbrev    0x0002c8        0x10d build/default/debug/mcc_generated_files/traps.o
+ .debug_abbrev    0x0003d5        0x13a build/default/debug/mcc_generated_files/system.o
+ .debug_abbrev    0x00050f          0x1 build/default/debug/mcc_generated_files/mcc.o
+ .debug_abbrev    0x000510        0x102 build/default/debug/mcc_generated_files/uart1.o
+ .debug_abbrev    0x000612        0x139 build/default/debug/mcc_generated_files/pwm.o
+ .debug_abbrev    0x00074b        0x19b build/default/debug/main.o
 
-.debug_line       0x000000        0x995
+.debug_line       0x000000        0xc35
  *(.debug_line)
- .debug_line      0x000000         0x55 build/default/debug/mcc_generated_files/interrupt_manager.o
- .debug_line      0x000055        0x12e build/default/debug/mcc_generated_files/clock.o
- .debug_line      0x000183        0x139 build/default/debug/mcc_generated_files/pin_manager.o
- .debug_line      0x0002bc        0x16d build/default/debug/mcc_generated_files/reset.o
- .debug_line      0x000429        0x16a build/default/debug/mcc_generated_files/traps.o
- .debug_line      0x000593        0x16c build/default/debug/mcc_generated_files/system.o
- .debug_line      0x0006ff         0x1a build/default/debug/mcc_generated_files/mcc.o
- .debug_line      0x000719        0x113 build/default/debug/main.o
- .debug_line      0x00082c        0x169 build/default/debug/mcc_generated_files/pwm.o
+ .debug_line      0x000000        0x12e build/default/debug/mcc_generated_files/interrupt_manager.o
+ .debug_line      0x00012e        0x12e build/default/debug/mcc_generated_files/clock.o
+ .debug_line      0x00025c        0x13f build/default/debug/mcc_generated_files/pin_manager.o
+ .debug_line      0x00039b        0x16d build/default/debug/mcc_generated_files/reset.o
+ .debug_line      0x000508        0x16a build/default/debug/mcc_generated_files/traps.o
+ .debug_line      0x000672        0x16d build/default/debug/mcc_generated_files/system.o
+ .debug_line      0x0007df         0x1a build/default/debug/mcc_generated_files/mcc.o
+ .debug_line      0x0007f9        0x149 build/default/debug/mcc_generated_files/uart1.o
+ .debug_line      0x000942        0x180 build/default/debug/mcc_generated_files/pwm.o
+ .debug_line      0x000ac2        0x173 build/default/debug/main.o
 
-.debug_frame      0x000000        0x52a
+.debug_frame      0x000000        0x6e8
  *(.debug_frame)
  .debug_frame     0x000000         0x2e build/default/debug/mcc_generated_files/interrupt_manager.o
  .debug_frame     0x00002e         0x2e build/default/debug/mcc_generated_files/clock.o
@@ -432,16 +479,20 @@ __FALTREG
  .debug_frame     0x00008a        0x118 build/default/debug/mcc_generated_files/reset.o
  .debug_frame     0x0001a2        0x1fa build/default/debug/mcc_generated_files/traps.o
  .debug_frame     0x00039c         0x62 build/default/debug/mcc_generated_files/system.o
- .debug_frame     0x0003fe         0x2e build/default/debug/main.o
- .debug_frame     0x00042c         0xfe build/default/debug/mcc_generated_files/pwm.o
+ .debug_frame     0x0003fe         0xfe build/default/debug/mcc_generated_files/uart1.o
+ .debug_frame     0x0004fc        0x13c build/default/debug/mcc_generated_files/pwm.o
+ .debug_frame     0x000638         0xb0 build/default/debug/main.o
 
-.debug_str        0x000000        0x314
+.debug_str        0x000000        0x4bb
  *(.debug_str)
- .debug_str       0x000000         0x17 build/default/debug/mcc_generated_files/reset.o
- .debug_str       0x000017         0x24 build/default/debug/mcc_generated_files/traps.o
- .debug_str       0x00003b        0x16e build/default/debug/mcc_generated_files/system.o
- .debug_str       0x0001a9          0x9 build/default/debug/main.o
- .debug_str       0x0001b2        0x162 build/default/debug/mcc_generated_files/pwm.o
+ .debug_str       0x000000          0xa build/default/debug/mcc_generated_files/interrupt_manager.o
+ .debug_str       0x00000a         0x16 build/default/debug/mcc_generated_files/pin_manager.o
+ .debug_str       0x000020         0x17 build/default/debug/mcc_generated_files/reset.o
+ .debug_str       0x000037         0x24 build/default/debug/mcc_generated_files/traps.o
+ .debug_str       0x00005b        0x16e build/default/debug/mcc_generated_files/system.o
+ .debug_str       0x0001c9         0x15 build/default/debug/mcc_generated_files/uart1.o
+ .debug_str       0x0001de        0x16b build/default/debug/mcc_generated_files/pwm.o
+ .debug_str       0x000349        0x172 build/default/debug/main.o
 
 .debug_loc
  *(.debug_loc)
@@ -450,7 +501,7 @@ __FALTREG
  *(.debug_macinfo)
 
 .debug_pubnames
-                  0x000000        0x2bf
+                  0x000000        0x3e2
  *(.debug_pubnames)
  .debug_pubnames
                   0x000000         0x2b build/default/debug/mcc_generated_files/interrupt_manager.o
@@ -465,14 +516,16 @@ __FALTREG
  .debug_pubnames
                   0x000177         0x28 build/default/debug/mcc_generated_files/system.o
  .debug_pubnames
-                  0x00019f         0x23 build/default/debug/main.o
+                  0x00019f         0xb8 build/default/debug/mcc_generated_files/uart1.o
  .debug_pubnames
-                  0x0001c2         0xfd build/default/debug/mcc_generated_files/pwm.o
+                  0x000257        0x128 build/default/debug/mcc_generated_files/pwm.o
+ .debug_pubnames
+                  0x00037f         0x63 build/default/debug/main.o
 
 .debug_ranges
  *(.debug_ranges)
 
-.debug_aranges    0x000000         0xf8
+.debug_aranges    0x000000        0x110
  *(.debug_aranges)
  .debug_aranges
                   0x000000         0x18 build/default/debug/mcc_generated_files/interrupt_manager.o
@@ -487,9 +540,11 @@ __FALTREG
  .debug_aranges
                   0x0000b0         0x18 build/default/debug/mcc_generated_files/system.o
  .debug_aranges
-                  0x0000c8         0x18 build/default/debug/main.o
+                  0x0000c8         0x18 build/default/debug/mcc_generated_files/uart1.o
  .debug_aranges
                   0x0000e0         0x18 build/default/debug/mcc_generated_files/pwm.o
+ .debug_aranges
+                  0x0000f8         0x18 build/default/debug/main.o
                     0x0000                  WREG0 = 0x0
                     0x0000                  _WREG0 = 0x0
                     0x0002                  WREG1 = 0x2
@@ -1837,66 +1892,81 @@ __FALTREG
                     0x0230                  UART2 = 0x230
                     0x0230                  _UART2 = 0x230
 START GROUP
-LOAD c:/program files/microchip/xc16/v2.00/bin/bin/../../lib\libc99-pic30-elf.a
-LOAD c:/program files/microchip/xc16/v2.00/bin/bin/../../lib\libm-elf.a
-LOAD c:/program files/microchip/xc16/v2.00/bin/bin/../../lib\libc99-elf.a
+LOAD c:/program files/microchip/xc16/v1.61/bin/bin/../../lib\liblega-pic30-elf.a
+LOAD c:/program files/microchip/xc16/v1.61/bin/bin/../../lib\libm-elf.a
+LOAD c:/program files/microchip/xc16/v1.61/bin/bin/../../lib\liblega-c-elf.a
 END GROUP
 OUTPUT(dist/default/debug/Apple.X.debug.elf elf32-pic30)
 LOAD /CW/_FSEC
+LOAD jump_table
 LOAD default_isr
 LOAD data_init
 
 .debug_pubtypes
-                  0x0000f8        0x562
+                  0x000110        0x821
  .debug_pubtypes
-                  0x0000f8         0x12 build/default/debug/mcc_generated_files/interrupt_manager.o
+                  0x000110         0x3e build/default/debug/mcc_generated_files/interrupt_manager.o
  .debug_pubtypes
-                  0x00010a         0x2b build/default/debug/mcc_generated_files/clock.o
+                  0x00014e         0x2b build/default/debug/mcc_generated_files/clock.o
  .debug_pubtypes
-                  0x000135         0x1f build/default/debug/mcc_generated_files/pin_manager.o
+                  0x000179         0x61 build/default/debug/mcc_generated_files/pin_manager.o
  .debug_pubtypes
-                  0x000154         0x42 build/default/debug/mcc_generated_files/reset.o
+                  0x0001da         0x42 build/default/debug/mcc_generated_files/reset.o
  .debug_pubtypes
-                  0x000196         0x94 build/default/debug/mcc_generated_files/traps.o
+                  0x00021c         0x94 build/default/debug/mcc_generated_files/traps.o
  .debug_pubtypes
-                  0x00022a        0x21d build/default/debug/mcc_generated_files/system.o
+                  0x0002b0        0x21d build/default/debug/mcc_generated_files/system.o
  .debug_pubtypes
-                  0x000447         0x49 build/default/debug/main.o
+                  0x0004cd         0x6b build/default/debug/mcc_generated_files/uart1.o
  .debug_pubtypes
-                  0x000490        0x1ca build/default/debug/mcc_generated_files/pwm.o
+                  0x000538        0x1e7 build/default/debug/mcc_generated_files/pwm.o
+ .debug_pubtypes
+                  0x00071f        0x212 build/default/debug/main.o
 
 __c30_signature
-                  0x00065a         0x42
+                  0x000931         0x4e
  __c30_signature
-                  0x00065a          0x6 build/default/debug/mcc_generated_files/interrupt_manager.o
+                  0x000931          0x6 build/default/debug/mcc_generated_files/interrupt_manager.o
  __c30_signature
-                  0x000660          0x6 build/default/debug/mcc_generated_files/clock.o
+                  0x000937          0x6 build/default/debug/mcc_generated_files/clock.o
  __c30_signature
-                  0x000666          0x6 build/default/debug/mcc_generated_files/pin_manager.o
+                  0x00093d          0x6 build/default/debug/mcc_generated_files/pin_manager.o
  __c30_signature
-                  0x00066c          0x6 build/default/debug/mcc_generated_files/reset.o
+                  0x000943          0x6 build/default/debug/mcc_generated_files/reset.o
  __c30_signature
-                  0x000672          0x6 build/default/debug/mcc_generated_files/traps.o
+                  0x000949          0x6 build/default/debug/mcc_generated_files/traps.o
  __c30_signature
-                  0x000678          0x6 build/default/debug/mcc_generated_files/system.o
+                  0x00094f          0x6 build/default/debug/mcc_generated_files/system.o
  __c30_signature
-                  0x00067e          0x6 build/default/debug/mcc_generated_files/mcc.o
+                  0x000955          0x6 build/default/debug/mcc_generated_files/mcc.o
  __c30_signature
-                  0x000684          0x6 build/default/debug/main.o
+                  0x00095b          0x6 build/default/debug/mcc_generated_files/uart1.o
  __c30_signature
-                  0x00068a          0x6 build/default/debug/mcc_generated_files/pwm.o
+                  0x000961          0x6 build/default/debug/mcc_generated_files/pwm.o
  __c30_signature
-                  0x000690          0x6 c:/program files/microchip/xc16/v2.00/bin/bin/../../lib\libc99-pic30-elf.a(crt0_extendedep.o)
+                  0x000967          0x6 build/default/debug/main.o
  __c30_signature
-                  0x000696          0x6 c:/program files/microchip/xc16/v2.00/bin/bin/../../lib\libc99-pic30-elf.a(data_init_extended.o)
+                  0x00096d          0x6 c:/program files/microchip/xc16/v1.61/bin/bin/../../lib\liblega-pic30-elf.a(crt0_extendedep.o)
+ __c30_signature
+                  0x000973          0x6 c:/program files/microchip/xc16/v1.61/bin/bin/../../lib\liblega-pic30-elf.a(data_init_extended.o)
+ __c30_signature
+                  0x000979          0x6 c:/program files/microchip/xc16/v1.61/bin/bin/../../lib\liblega-c-elf.a(memcpy.EP_eo)
 
-.nbss               0x1050         0x24
- .nbss              0x1050         0x20 build/default/debug/mcc_generated_files/traps.o
- .nbss              0x1070          0x4 build/default/debug/main.o
-                    0x1070                  _tim
+.nbss               0x1050        0x12e
+ .nbss              0x1050        0x10e build/default/debug/main.o
+                    0x1050                  _tim
+                    0x1054                  _msg
+                    0x1154                  _amp
+                    0x1156                  _angle
+                    0x1158                  _duty_c
+                    0x115a                  _bigind
+ .nbss              0x115e         0x20 build/default/debug/mcc_generated_files/traps.o
 
-.ndata              0x1074          0x2
- .ndata             0x1074          0x2 build/default/debug/mcc_generated_files/traps.o
+.ndata              0x117e          0x2
+ .ndata             0x117e          0x2 build/default/debug/mcc_generated_files/traps.o
+
+.nbss               0x1180          0x2
+ .nbss              0x1180          0x2 build/default/debug/mcc_generated_files/pwm.o
 
 .ivt._OscillatorFail
                   0x000004          0x2
@@ -1985,35 +2055,54 @@ __c30_signature
 .config_BSLIM     0x005790          0x2
  .config_BSLIM    0x005790          0x2 build/default/debug/mcc_generated_files/system.o
 
-.text             0x00040e        0x342
- .text            0x00040e        0x12c build/default/debug/mcc_generated_files/reset.o
-                  0x00040e                  _RESET_GetCause
-                  0x000416                  _RESET_CauseHandler
-                  0x000532                  _RESET_CauseClearAll
- .text            0x00053a        0x118 build/default/debug/mcc_generated_files/pwm.o
-                  0x00053a                  _PWM_Initialize
-                  0x0005ea                  _PWM_SpecialEvent_CallBack
-                  0x0005f0                  _PWM_SpecialEvent_Tasks
-                  0x000604                  _PWM_Generator1_CallBack
-                  0x00060a                  _PWM_Generator1_Tasks
-                  0x00061e                  _PWM_Generator2_CallBack
-                  0x000624                  _PWM_Generator2_Tasks
-                  0x000638                  _PWM_Generator3_CallBack
-                  0x00063e                  _PWM_Generator3_Tasks
- .text            0x000652         0x40 build/default/debug/main.o
-                  0x000652                  _main
- .text            0x000692         0x3c build/default/debug/mcc_generated_files/clock.o
-                  0x000692                  _CLOCK_Initialize
- .text            0x0006ce         0x36 build/default/debug/mcc_generated_files/pin_manager.o
-                  0x0006ce                  _PIN_MANAGER_Initialize
- .text            0x000704         0x32 build/default/debug/mcc_generated_files/system.o
-                  0x000722                  _SYSTEM_Initialize
- .text            0x000736         0x1a build/default/debug/mcc_generated_files/traps.o
-                  0x000736                  _TRAPS_halt_on_error
+.ivt._PWMSpEventMatchInterrupt
+                  0x000086          0x2
+ .ivt._PWMSpEventMatchInterrupt
+                  0x000086          0x2 build/default/debug/mcc_generated_files/pwm.o
 
-.dinit            0x000750         0x16
- .dinit           0x000750         0x16 data_init
+.const              0x8446          0xc load address 0x000446  
+ .const             0x8446          0xc build/default/debug/main.o
 
-.text             0x000766          0x6
- .text            0x000766          0x6 build/default/debug/mcc_generated_files/interrupt_manager.o
-                  0x000766                  _INTERRUPT_Initialize
+.text             0x000452        0x516
+ .text            0x000452        0x14c build/default/debug/main.o
+                  0x0004e4                  _send_string
+                  0x0004fe                  _main
+ .text            0x00059e        0x126 build/default/debug/mcc_generated_files/pwm.o
+                  0x00059e                  _PWM_Initialize
+                  0x000664                  _PWM_SpecialEvent_CallBack
+                  0x00066a                  _PWM_SetSpecialEventInterruptHandler
+                  0x000676                  _PWM_Generator1_CallBack
+                  0x00067c                  _PWM_Generator1_Tasks
+                  0x000690                  _PWM_Generator2_CallBack
+                  0x000696                  _PWM_Generator2_Tasks
+                  0x0006aa                  _PWM_Generator3_CallBack
+                  0x0006b0                  _PWM_Generator3_Tasks
+ .text            0x0006c4        0x114 build/default/debug/mcc_generated_files/reset.o
+                  0x0006c4                  _RESET_GetCause
+                  0x0006cc                  _RESET_CauseHandler
+                  0x0007d0                  _RESET_CauseClearAll
+ .text            0x0007d8         0xb8 build/default/debug/mcc_generated_files/uart1.o
+                  0x0007d8                  _UART1_Initialize
+                  0x0007ec                  _UART1_Read
+                  0x00080a                  _UART1_Write
+                  0x000822                  _UART1_IsRxReady
+                  0x00083a                  _UART1_IsTxReady
+                  0x00085c                  _UART1_IsTxDone
+                  0x000874                  _UART1_StatusGet
+                  0x00087c                  _UART1_Enable
+                  0x000886                  _UART1_Disable
+ .text            0x000890         0x68 build/default/debug/mcc_generated_files/pin_manager.o
+                  0x000890                  _PIN_MANAGER_Initialize
+ .text            0x0008f8         0x3c build/default/debug/mcc_generated_files/clock.o
+                  0x0008f8                  _CLOCK_Initialize
+ .text            0x000934         0x34 build/default/debug/mcc_generated_files/system.o
+                  0x000952                  _SYSTEM_Initialize
+
+.dinit            0x000968         0x1c
+ .dinit           0x000968         0x1c data_init
+
+.text             0x000984         0x2a
+ .text            0x000984         0x1a build/default/debug/mcc_generated_files/traps.o
+                  0x000984                  _TRAPS_halt_on_error
+ .text            0x00099e         0x10 build/default/debug/mcc_generated_files/interrupt_manager.o
+                  0x00099e                  _INTERRUPT_Initialize

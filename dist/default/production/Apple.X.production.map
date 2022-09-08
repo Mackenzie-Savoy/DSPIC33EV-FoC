@@ -31,7 +31,7 @@ Command:
   --defsym=__MPLAB_BUILD=1 \
   -Tp33EV32GM103.gld.00 \
   --stack=16 \
-  --check-sections \
+  --no-check-sections \
   --data-init \
   --pack-data \
   --handles \
@@ -98,21 +98,21 @@ section                    address   length (PC units)   length (bytes) (dec)
 -------                    -------   -----------------   --------------------
 .text                        0x200               0x21c           0x32a  (810)
 .const                       0x41c                 0xc            0x12  (18)
-.text                        0x428               0x322           0x4b3  (1203)
-.dinit                       0x74a                0x16            0x21  (33)
-.text                        0x760                 0x6             0x9  (9)
+.text                        0x428               0x3b0           0x588  (1416)
+.dinit                       0x7d8                0x16            0x21  (33)
+.text                        0x7ee                 0x6             0x9  (9)
 
-                 Total "program" memory used (bytes):          0x819  (2073) 6%
+                 Total "program" memory used (bytes):          0x8ee  (2286) 6%
 
 
 "data" Memory  [Origin = 0x1000, Length = 0x1000]
 
 section                    address      alignment gaps    total length  (dec)
 -------                    -------      --------------    -------------------
-.nbss                       0x1000                   0           0x124  (292)
-.ndata                      0x1124                   0             0x2  (2)
+.nbss                       0x1000                   0           0x12e  (302)
+.ndata                      0x112e                   0             0x2  (2)
 
-                 Total "data" memory used (bytes):          0x126  (294) 7%
+                 Total "data" memory used (bytes):          0x130  (304) 7%
 
 
 Dynamic Memory Usage
@@ -120,9 +120,9 @@ Dynamic Memory Usage
 region                     address                      maximum length  (dec)
 ------                     -------                      ---------------------
 heap                             0                                   0  (0)
-stack                       0x1126                               0xeda  (3802)
+stack                       0x1130                               0xed0  (3792)
 
-                 Maximum dynamic memory (bytes):          0xeda  (3802)
+                 Maximum dynamic memory (bytes):          0xed0  (3792)
 
 Info: Project is using a large data memory model when small data memory model is sufficient.
 
@@ -131,9 +131,17 @@ External Symbols in Data Memory (by address):
 
                     0x1000                  _tim
                     0x1004                  _msg
+                    0x1104                  _amp
+                    0x1106                  _angle
+                    0x1108                  _duty_c
+                    0x110a                  _bigind
 
 External Symbols in Data Memory (by name):
 
+                    0x1104                  _amp
+                    0x1106                  _angle
+                    0x110a                  _bigind
+                    0x1108                  _duty_c
                     0x1004                  _msg
                     0x1000                  _tim
 
@@ -141,8 +149,8 @@ External Symbols in Program Memory (by address):
 
                   0x000200                  __resetPRI
                   0x00023c                  __psv_init
-                  0x000248                  __data_init
                   0x000248                  __data_init_extended
+                  0x000248                  __data_init
                   0x0002fa                  __OscillatorFail
                   0x00031a                  __StackError
                   0x00033c                  __AddressError
@@ -154,40 +162,40 @@ External Symbols in Program Memory (by address):
                   0x00040e                  _memcpy
                   0x000428                  _RESET_GetCause
                   0x000534                  _RESET_CauseClearAll
-                  0x00053c                  _UART1_Initialize
-                  0x000550                  _UART1_Read
-                  0x00056e                  _UART1_Write
-                  0x000586                  _UART1_IsRxReady
-                  0x00059e                  _UART1_IsTxReady
-                  0x0005c0                  _UART1_IsTxDone
-                  0x0005d8                  _UART1_StatusGet
-                  0x0005e0                  _UART1_Enable
-                  0x0005ea                  _UART1_Disable
-                  0x0005f4                  _PIN_MANAGER_Initialize
-                  0x00065c                  _send_string
-                  0x000678                  _main
-                  0x0006c4                  _CLOCK_Initialize
-                  0x00071e                  _SYSTEM_Initialize
-                  0x000760                  _INTERRUPT_Initialize
+                  0x00053c                  _send_string
+                  0x000556                  _main
+                  0x000630                  _UART1_Initialize
+                  0x000644                  _UART1_Read
+                  0x000662                  _UART1_Write
+                  0x00067a                  _UART1_IsRxReady
+                  0x000692                  _UART1_IsTxReady
+                  0x0006b4                  _UART1_IsTxDone
+                  0x0006cc                  _UART1_StatusGet
+                  0x0006d4                  _UART1_Enable
+                  0x0006de                  _UART1_Disable
+                  0x0006e8                  _PIN_MANAGER_Initialize
+                  0x000752                  _CLOCK_Initialize
+                  0x0007ac                  _SYSTEM_Initialize
+                  0x0007ee                  _INTERRUPT_Initialize
                   0x005780                  __FSEC.sec
 
 External Symbols in Program Memory (by name):
 
-                  0x0006c4                  _CLOCK_Initialize
-                  0x000760                  _INTERRUPT_Initialize
-                  0x0005f4                  _PIN_MANAGER_Initialize
+                  0x000752                  _CLOCK_Initialize
+                  0x0007ee                  _INTERRUPT_Initialize
+                  0x0006e8                  _PIN_MANAGER_Initialize
                   0x000534                  _RESET_CauseClearAll
                   0x000428                  _RESET_GetCause
-                  0x00071e                  _SYSTEM_Initialize
-                  0x0005ea                  _UART1_Disable
-                  0x0005e0                  _UART1_Enable
-                  0x00053c                  _UART1_Initialize
-                  0x000586                  _UART1_IsRxReady
-                  0x0005c0                  _UART1_IsTxDone
-                  0x00059e                  _UART1_IsTxReady
-                  0x000550                  _UART1_Read
-                  0x0005d8                  _UART1_StatusGet
-                  0x00056e                  _UART1_Write
+                  0x0007ac                  _SYSTEM_Initialize
+                  0x0006de                  _UART1_Disable
+                  0x0006d4                  _UART1_Enable
+                  0x000630                  _UART1_Initialize
+                  0x00067a                  _UART1_IsRxReady
+                  0x0006b4                  _UART1_IsTxDone
+                  0x000692                  _UART1_IsTxReady
+                  0x000644                  _UART1_Read
+                  0x0006cc                  _UART1_StatusGet
+                  0x000662                  _UART1_Write
                   0x00033c                  __AddressError
                   0x00037c                  __DMACError
                   0x000408                  __DefaultInterrupt
@@ -201,9 +209,9 @@ External Symbols in Program Memory (by name):
                   0x000248                  __data_init_extended
                   0x00023c                  __psv_init
                   0x000200                  __resetPRI
-                  0x000678                  _main
+                  0x000556                  _main
                   0x00040e                  _memcpy
-                  0x00065c                  _send_string
+                  0x00053c                  _send_string
 
 Memory Configuration
 
@@ -354,7 +362,7 @@ __FALTREG
 .comment
  *(.comment)
 
-.debug_info       0x000000       0x24d7
+.debug_info       0x000000       0x2518
  *(.debug_info)
  .debug_info      0x000000        0x14f build/default/production/mcc_generated_files/interrupt_manager.o
  .debug_info      0x00014f        0x2bf build/default/production/mcc_generated_files/clock.o
@@ -363,10 +371,10 @@ __FALTREG
  .debug_info      0x000f43        0x621 build/default/production/mcc_generated_files/traps.o
  .debug_info      0x001564        0x4dd build/default/production/mcc_generated_files/system.o
  .debug_info      0x001a41        0x6d1 build/default/production/mcc_generated_files/uart1.o
- .debug_info      0x002112        0x3c5 build/default/production/main.o
+ .debug_info      0x002112        0x406 build/default/production/main.o
  *(.gnu.linkonce.wi.*)
 
-.debug_abbrev     0x000000        0x67a
+.debug_abbrev     0x000000        0x65b
  *(.debug_abbrev)
  .debug_abbrev    0x000000         0x34 build/default/production/mcc_generated_files/interrupt_manager.o
  .debug_abbrev    0x000034         0x59 build/default/production/mcc_generated_files/clock.o
@@ -376,9 +384,9 @@ __FALTREG
  .debug_abbrev    0x000355        0x114 build/default/production/mcc_generated_files/system.o
  .debug_abbrev    0x000469          0x1 build/default/production/mcc_generated_files/mcc.o
  .debug_abbrev    0x00046a        0x102 build/default/production/mcc_generated_files/uart1.o
- .debug_abbrev    0x00056c        0x10e build/default/production/main.o
+ .debug_abbrev    0x00056c         0xef build/default/production/main.o
 
-.debug_line       0x000000        0x982
+.debug_line       0x000000        0x996
  *(.debug_line)
  .debug_line      0x000000         0x55 build/default/production/mcc_generated_files/interrupt_manager.o
  .debug_line      0x000055        0x12e build/default/production/mcc_generated_files/clock.o
@@ -388,7 +396,7 @@ __FALTREG
  .debug_line      0x000599        0x16c build/default/production/mcc_generated_files/system.o
  .debug_line      0x000705         0x1a build/default/production/mcc_generated_files/mcc.o
  .debug_line      0x00071f        0x149 build/default/production/mcc_generated_files/uart1.o
- .debug_line      0x000868        0x11a build/default/production/main.o
+ .debug_line      0x000868        0x12e build/default/production/main.o
 
 .debug_frame      0x000000        0x544
  *(.debug_frame)
@@ -417,7 +425,7 @@ __FALTREG
  *(.debug_macinfo)
 
 .debug_pubnames
-                  0x000000        0x292
+                  0x000000        0x2ba
  *(.debug_pubnames)
  .debug_pubnames
                   0x000000         0x2b build/default/production/mcc_generated_files/interrupt_manager.o
@@ -434,7 +442,7 @@ __FALTREG
  .debug_pubnames
                   0x00019f         0xb8 build/default/production/mcc_generated_files/uart1.o
  .debug_pubnames
-                  0x000257         0x3b build/default/production/main.o
+                  0x000257         0x63 build/default/production/main.o
 
 .debug_ranges
  *(.debug_ranges)
@@ -1859,14 +1867,18 @@ __c30_signature
  __c30_signature
                   0x0003e0          0x6 c:/program files/microchip/xc16/v1.61/bin/bin/../../lib\liblega-c-elf.a(memcpy.EP_eo)
 
-.nbss               0x1000        0x124
- .nbss              0x1000        0x104 build/default/production/main.o
+.nbss               0x1000        0x12e
+ .nbss              0x1000        0x10e build/default/production/main.o
                     0x1000                  _tim
                     0x1004                  _msg
- .nbss              0x1104         0x20 build/default/production/mcc_generated_files/traps.o
+                    0x1104                  _amp
+                    0x1106                  _angle
+                    0x1108                  _duty_c
+                    0x110a                  _bigind
+ .nbss              0x110e         0x20 build/default/production/mcc_generated_files/traps.o
 
-.ndata              0x1124          0x2
- .ndata             0x1124          0x2 build/default/production/mcc_generated_files/traps.o
+.ndata              0x112e          0x2
+ .ndata             0x112e          0x2 build/default/production/mcc_generated_files/traps.o
 
 .ivt._OscillatorFail
                   0x000004          0x2
@@ -1958,36 +1970,36 @@ __c30_signature
 .const              0x841c          0xc load address 0x00041c  
  .const             0x841c          0xc build/default/production/main.o
 
-.text             0x000428        0x322
+.text             0x000428        0x3b0
  .text            0x000428        0x114 build/default/production/mcc_generated_files/reset.o
                   0x000428                  _RESET_GetCause
                   0x000430                  _RESET_CauseHandler
                   0x000534                  _RESET_CauseClearAll
- .text            0x00053c         0xb8 build/default/production/mcc_generated_files/uart1.o
-                  0x00053c                  _UART1_Initialize
-                  0x000550                  _UART1_Read
-                  0x00056e                  _UART1_Write
-                  0x000586                  _UART1_IsRxReady
-                  0x00059e                  _UART1_IsTxReady
-                  0x0005c0                  _UART1_IsTxDone
-                  0x0005d8                  _UART1_StatusGet
-                  0x0005e0                  _UART1_Enable
-                  0x0005ea                  _UART1_Disable
- .text            0x0005f4         0x68 build/default/production/mcc_generated_files/pin_manager.o
-                  0x0005f4                  _PIN_MANAGER_Initialize
- .text            0x00065c         0x68 build/default/production/main.o
-                  0x00065c                  _send_string
-                  0x000678                  _main
- .text            0x0006c4         0x3c build/default/production/mcc_generated_files/clock.o
-                  0x0006c4                  _CLOCK_Initialize
- .text            0x000700         0x32 build/default/production/mcc_generated_files/system.o
-                  0x00071e                  _SYSTEM_Initialize
- .text            0x000732         0x18 build/default/production/mcc_generated_files/traps.o
-                  0x000732                  _TRAPS_halt_on_error
+ .text            0x00053c         0xf4 build/default/production/main.o
+                  0x00053c                  _send_string
+                  0x000556                  _main
+ .text            0x000630         0xb8 build/default/production/mcc_generated_files/uart1.o
+                  0x000630                  _UART1_Initialize
+                  0x000644                  _UART1_Read
+                  0x000662                  _UART1_Write
+                  0x00067a                  _UART1_IsRxReady
+                  0x000692                  _UART1_IsTxReady
+                  0x0006b4                  _UART1_IsTxDone
+                  0x0006cc                  _UART1_StatusGet
+                  0x0006d4                  _UART1_Enable
+                  0x0006de                  _UART1_Disable
+ .text            0x0006e8         0x6a build/default/production/mcc_generated_files/pin_manager.o
+                  0x0006e8                  _PIN_MANAGER_Initialize
+ .text            0x000752         0x3c build/default/production/mcc_generated_files/clock.o
+                  0x000752                  _CLOCK_Initialize
+ .text            0x00078e         0x32 build/default/production/mcc_generated_files/system.o
+                  0x0007ac                  _SYSTEM_Initialize
+ .text            0x0007c0         0x18 build/default/production/mcc_generated_files/traps.o
+                  0x0007c0                  _TRAPS_halt_on_error
 
-.dinit            0x00074a         0x16
- .dinit           0x00074a         0x16 data_init
+.dinit            0x0007d8         0x16
+ .dinit           0x0007d8         0x16 data_init
 
-.text             0x000760          0x6
- .text            0x000760          0x6 build/default/production/mcc_generated_files/interrupt_manager.o
-                  0x000760                  _INTERRUPT_Initialize
+.text             0x0007ee          0x6
+ .text            0x0007ee          0x6 build/default/production/mcc_generated_files/interrupt_manager.o
+                  0x0007ee                  _INTERRUPT_Initialize
