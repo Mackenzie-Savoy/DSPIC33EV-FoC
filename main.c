@@ -323,7 +323,7 @@ int main(void) {
     LED_RED_SetLow();
 
     while (1) {
-            sprintf(msg, "%04X%04X: %04X %04X%04X %04X%04X %04X %04X\r\n",
+            sprintf(msg, "%08lX: %04X %04lX %04lX %04X %04X\r\n",
                       tick,
                       amp,
                       hall_speed,
