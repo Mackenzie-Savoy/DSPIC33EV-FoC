@@ -1,3 +1,8 @@
 {
-    "cmake.sourceDirectory": "C:/Users/Macke/Documents/Apple-Firmware/cmake/Apple-Firmware/default"
+    "cmake.sourceDirectory": "C:/Users/Macke/Documents/Apple-Firmware/cmake/Apple-Firmware/default",
+    "mplab.clangd.compileCommandsDir": "${workspaceFolder}/_build/Apple-Firmware/default",
+    "mplab.clangd.arguments": [
+        "--header-insertion=never"
+    ],
+    "mplab.clangd.path": "c:\\Program Files\\Microchip\\xc-dsc\\v4.00\\bin\\xc-dsc-clangd.exe"
 }
