@@ -1078,6 +1078,26 @@
 #define PWM3L_SetDigitalOutput() (_TRISB15 = 0)
 
 /**
+    Section: Board pins added for the MCLV code port (names from the KiCad schematic)
+*/
+// RB4: LED_RED (D2)
+#define LED_RED_SetHigh()          (_LATB4 = 1)
+#define LED_RED_SetLow()           (_LATB4 = 0)
+#define LED_RED_Toggle()           (_LATB4 ^= 1)
+#define LED_RED_GetValue()         _RB4
+#define LED_RED_SetDigitalInput()  (_TRISB4 = 1)
+#define LED_RED_SetDigitalOutput() (_TRISB4 = 0)
+// RB7: HALLA (J2.5)
+#define HALL_A_GetValue()          _RB7
+#define HALL_A_SetDigitalInput()   (_TRISB7 = 1)
+// RC8: HALLB (J2.4)
+#define HALL_B_GetValue()          _RC8
+#define HALL_B_SetDigitalInput()   (_TRISC8 = 1)
+// RB8: HALLC (J2.3)
+#define HALL_C_GetValue()          _RB8
+#define HALL_C_SetDigitalInput()   (_TRISB8 = 1)
+
+/**
     Section: Function Prototypes
 */
 /**

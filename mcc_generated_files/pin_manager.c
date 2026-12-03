@@ -62,15 +62,15 @@ void PIN_MANAGER_Initialize (void)
      * Setting the Output Latch SFR(s)
      ***************************************************************************/
     LATA = 0x0000;
-    LATB = 0xA800;
+    LATB = 0x0000;    // gates low
     LATC = 0x0000;
 
     /****************************************************************************
      * Setting the GPIO Direction SFR(s)
      ***************************************************************************/
     TRISA = 0x0117;
-    TRISB = 0x03FD;
-    TRISC = 0x0101;
+    TRISB = 0x03ED;   // RB7 HALLA, RB8 HALLC in
+    TRISC = 0x0101;   // RC0 U1RX, RC8 HALLB inputs
 
     /****************************************************************************
      * Setting the Weak Pull Up and Weak Pull Down SFR(s)
@@ -79,8 +79,8 @@ void PIN_MANAGER_Initialize (void)
     CNPDB = 0x0000;
     CNPDC = 0x0000;
     CNPUA = 0x0000;
-    CNPUB = 0x0000;
-    CNPUC = 0x0000;
+    CNPUB = 0x0180;   // pull-ups on HALLA (RB7), HALLC (RB8)
+    CNPUC = 0x0100;   // pull-up on HALLB (RC8)
 
     /****************************************************************************
      * Setting the Open Drain SFR(s)
@@ -92,9 +92,9 @@ void PIN_MANAGER_Initialize (void)
     /****************************************************************************
      * Setting the Analog/Digital Configuration SFR(s)
      ***************************************************************************/
-    ANSELA = 0x0697;
-    ANSELB = 0x0381;
-    ANSELC = 0x03FC;
+    ANSELA = 0x0697;  // RA0 = AN0 IA, RA1 = AN1 VREF
+    ANSELB = 0x0201;  // RB0 = AN2 IC, RB9 TEMP; RB7/RB8 digital (hall)
+    ANSELC = 0x02FC;  // RC8 digital (hall)
     
     /****************************************************************************
      * Set the PPS

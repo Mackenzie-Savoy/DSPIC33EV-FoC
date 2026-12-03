@@ -52,4 +52,13 @@
 */
 void INTERRUPT_Initialize (void)
 {
+    //    PSEMI: PWM Special Event Match
+    //    Priority: 6
+        IPC14bits.PSEMIP = 6;
+    //    PWM1: PWM Generator 1
+    //    Priority: 7
+        IPC23bits.PWM1IP = 7;
+    //    ADI: ADC1 Convert Done
+    //    Priority: 5
+        IPC3bits.AD1IP = 5;
 }

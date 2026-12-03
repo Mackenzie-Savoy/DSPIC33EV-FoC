@@ -48,14 +48,26 @@
 
 void CLOCK_Initialize(void)
 {
-    // FRCDIV FRC/1; PLLPRE 2; DOZE 1:8; PLLPOST 1:2; DOZEN disabled; ROI disabled; 
+#if CLOCK_USE_CRYSTAL
+    /* 16 MHz / 4 * 60 / 2 = 120 MHz Fosc, 60 MIPS */
+    // FRCDIV FRC/1; PLLPRE 4; DOZE 1:8; PLLPOST 1:2; DOZEN disabled; ROI disabled;
+    CLKDIV = 0x3002;
+#else
+    /* 7.37 MHz / 2 * 65 / 2 = 119.76 MHz Fosc, 59.88 MIPS */
+    // FRCDIV FRC/1; PLLPRE 2; DOZE 1:8; PLLPOST 1:2; DOZEN disabled; ROI disabled;
     CLKDIV = 0x3000;
-    // TUN Center frequency; 
+#endif
+    // TUN Center frequency;
     OSCTUN = 0x00;
-    // ROON disabled; ROSEL FOSC; RODIV 0; ROSSLP disabled; 
+    // ROON disabled; ROSEL FOSC; RODIV 0; ROSSLP disabled;
     REFOCON = 0x00;
-    // PLLDIV 50; 
-    PLLFBD = 0x32;
+#if CLOCK_USE_CRYSTAL
+    // PLLDIV 60 (M = PLLDIV + 2);
+    PLLFBD = 0x3A;
+#else
+    // PLLDIV 63 -> M = 65;
+    PLLFBD = 0x3F;
+#endif
     // AD1MD enabled; PWMMD enabled; T3MD enabled; T4MD enabled; T1MD enabled; U2MD enabled; T2MD enabled; U1MD enabled; SPI2MD enabled; SPI1MD enabled; C1MD enabled; T5MD enabled; I2C1MD enabled; 
     PMD1 = 0x00;
     // IC4MD enabled; IC3MD enabled; OC1MD enabled; IC2MD enabled; OC2MD enabled; IC1MD enabled; OC3MD enabled; OC4MD enabled; 
@@ -70,8 +82,17 @@ void CLOCK_Initialize(void)
     PMD7 = 0x00;
     // DMTMD enabled; SENT2MD enabled; SENT1MD enabled; 
     PMD8 = 0x00;
-    // CF no clock failure; NOSC FRCDIV; CLKLOCK unlocked; OSWEN Switch is Complete; 
-    __builtin_write_OSCCONH((uint8_t) (0x07));
-    __builtin_write_OSCCONL((uint8_t) (0x00));
+    // CF no clock failure; NOSC PRIPLL; CLKLOCK unlocked; OSWEN Request Switch;
+#if CLOCK_USE_CRYSTAL
+    __builtin_write_OSCCONH((uint8_t) (0x03)); // NOSC = primary oscillator with PLL
+#else
+    __builtin_write_OSCCONH((uint8_t) (0x01)); // NOSC = FRC with PLL
+#endif
+    __builtin_write_OSCCONL((uint8_t) (0x01));
+    /* LED_RED stays on if the clock switch hangs */
+    _LATB4 = 1;
+    while (OSCCONbits.OSWEN != 0);
+    while (OSCCONbits.LOCK != 1);
+    _LATB4 = 0;
 }
 
