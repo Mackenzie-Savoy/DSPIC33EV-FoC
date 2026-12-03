@@ -1,0 +1,23 @@
+# Build output
+build/
+dist/
+debug/
+.generated_files/
+*.o
+*.o.d
+*.elf
+*.hex
+*.map
+*.cof
+
+# MPLAB X per-machine / per-user files (regenerated when the project is opened)
+nbproject/private/
+nbproject/Makefile-local-*.mk
+nbproject/Makefile-genesis.properties
+nbproject/Package-*.bash
+MPLABXLog.xml*
+disassembly/
+
+# MCC backups
+*.mc3.bak*
+*.bak
