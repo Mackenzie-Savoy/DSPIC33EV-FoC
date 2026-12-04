@@ -46,20 +46,17 @@
   Section: Included Files
  */
 
-#include <math.h>
 #include <stdio.h>
 #include <libq.h>
 
 
 #include "mcc_generated_files/system.h"
-#include "mcc_generated_files/delay.h"
 #include "mcc_generated_files/pwm.h"
 #include "mcc_generated_files/pin_manager.h"
 #include "mcc_generated_files/uart1.h"
 #include "mcc_generated_files/adc1.h"
 
 #include "svpwm.h"
-#include "focalgo.h"
 
 char msg[256];
 volatile int32_t indinc;
@@ -323,7 +320,7 @@ int main(void) {
     LED_RED_SetLow();
 
     while (1) {
-            sprintf(msg, "%04X%04X: %04X %04X%04X %04X%04X %04X %04X\r\n",
+            sprintf(msg, "%08lX: %04X %04lX %04lX %04X %04X\r\n",
                       tick,
                       amp,
                       hall_speed,
