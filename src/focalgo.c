@@ -65,7 +65,6 @@ static _Q16 PID_con(_Q16 Kp, _Q16 Ki, _Q16 des, _Q16 mes)
 void foc_get_offset(int16_t curr_1, int16_t curr_2, uint16_t angle, _Q16* mag_angle, int32_t hall_speed)
 {
 	_Q16 parkcurrent[2];
-	_Q16 interme;
 	float vvd, vvq, flmag;
 	kp1 = _Q16ftoi(0.0f);
 	kp2 = _Q16ftoi(0.0f);
@@ -84,7 +83,6 @@ void foc_get_offset(int16_t curr_1, int16_t curr_2, uint16_t angle, _Q16* mag_an
 	//Vq = Iqref;
 	//Vq = Iqref;
 	Vd = PID_con(kp3, ki3, despeed, parkcurrent[0]);
-	interme = _Q16mac(Vd, Vd, _Q16mpy(Vq, Vq));
 	vvd = _itofQ16(Vd);
 	vvq = _itofQ16(Vq);
 	flmag = sqrt((vvd * vvd) + (vvq * vvq));
