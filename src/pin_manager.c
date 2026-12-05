@@ -56,54 +56,54 @@
 /**
  Section: Driver Interface Function Definitions
 */
-void PIN_MANAGER_Initialize (void)
+void PIN_MANAGER_Initialize(void)
 {
-    /****************************************************************************
+	/****************************************************************************
      * Setting the Output Latch SFR(s)
      ***************************************************************************/
-    LATA = 0x0000;
-    LATB = 0x0000;    // gates low
-    LATC = 0x0000;
+	LATA = 0x0000;
+	LATB = 0x0000; // gates low
+	LATC = 0x0000;
 
-    /****************************************************************************
+	/****************************************************************************
      * Setting the GPIO Direction SFR(s)
      ***************************************************************************/
-    TRISA = 0x0117;
-    TRISB = 0x03ED;   // RB7 HALLA, RB8 HALLC in
-    TRISC = 0x0101;   // RC0 U1RX, RC8 HALLB inputs
+	TRISA = 0x0117;
+	TRISB = 0x03ED; // RB7 HALLA, RB8 HALLC in
+	TRISC = 0x0101; // RC0 U1RX, RC8 HALLB inputs
 
-    /****************************************************************************
+	/****************************************************************************
      * Setting the Weak Pull Up and Weak Pull Down SFR(s)
      ***************************************************************************/
-    CNPDA = 0x0000;
-    CNPDB = 0x0000;
-    CNPDC = 0x0000;
-    CNPUA = 0x0000;
-    CNPUB = 0x0180;   // pull-ups on HALLA (RB7), HALLC (RB8)
-    CNPUC = 0x0100;   // pull-up on HALLB (RC8)
+	CNPDA = 0x0000;
+	CNPDB = 0x0000;
+	CNPDC = 0x0000;
+	CNPUA = 0x0000;
+	CNPUB = 0x0180; // pull-ups on HALLA (RB7), HALLC (RB8)
+	CNPUC = 0x0100; // pull-up on HALLB (RC8)
 
-    /****************************************************************************
+	/****************************************************************************
      * Setting the Open Drain SFR(s)
      ***************************************************************************/
-    ODCA = 0x0000;
-    ODCB = 0x0000;
-    ODCC = 0x0000;
+	ODCA = 0x0000;
+	ODCB = 0x0000;
+	ODCC = 0x0000;
 
-    /****************************************************************************
+	/****************************************************************************
      * Setting the Analog/Digital Configuration SFR(s)
      ***************************************************************************/
-    ANSELA = 0x0697;  // RA0 = AN0 IA, RA1 = AN1 VREF
-    ANSELB = 0x0201;  // RB0 = AN2 IC, RB9 TEMP; RB7/RB8 digital (hall)
-    ANSELC = 0x02FC;  // RC8 digital (hall)
-    
-    /****************************************************************************
+	ANSELA = 0x0697; // RA0 = AN0 IA, RA1 = AN1 VREF
+	ANSELB = 0x0201; // RB0 = AN2 IC, RB9 TEMP; RB7/RB8 digital (hall)
+	ANSELC = 0x02FC; // RC8 digital (hall)
+
+	/****************************************************************************
      * Set the PPS
      ***************************************************************************/
-    __builtin_write_OSCCONL(OSCCON & 0xbf); // unlock PPS
+	__builtin_write_OSCCONL(OSCCON & 0xbf); // unlock PPS
 
-    RPOR5bits.RP49R = 0x0001;    //RC1->UART1:U1TX
-    RPINR18bits.U1RXR = 0x0030;    //RC0->UART1:U1RX
+	RPOR5bits.RP49R = 0x0001;   //RC1->UART1:U1TX
+	RPINR18bits.U1RXR = 0x0030; //RC0->UART1:U1RX
 
-    __builtin_write_OSCCONL(OSCCON | 0x40); // lock PPS
+	__builtin_write_OSCCONL(OSCCON | 0x40); // lock PPS
 }
 

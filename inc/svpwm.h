@@ -6,18 +6,18 @@
  */
 
 #ifndef SVPWM_H
-#define	SVPWM_H
+#define SVPWM_H
 
-#ifdef	__cplusplus
+#ifdef __cplusplus
 extern "C" {
 #endif
 #include <stdint.h>
 
- void get_table(uint16_t index,int32_t* table_values);
+void get_table(uint16_t index, int32_t* table_values);
 
-#ifdef	__cplusplus
+#ifdef __cplusplus
 }
 #endif
 
-#endif	/* SVPWM_H */
+#endif /* SVPWM_H */
 

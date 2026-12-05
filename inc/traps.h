@@ -50,19 +50,19 @@
 /**
  * Error codes
  */
-typedef enum 
+typedef enum
 {
-    /* ----- Traps ----- */
-    TRAPS_OSC_FAIL = 0, /** Oscillator Fail Trap vector */
-    TRAPS_STACK_ERR = 1, /** Stack Error Trap Vector */
-    TRAPS_ADDRESS_ERR = 2, /** Address error Trap vector */
-    TRAPS_MATH_ERR = 3, /** Math Error Trap vector */
-    TRAPS_DMAC_ERR = 4, /** DMAC Error Trap vector */
-    TRAPS_HARD_ERR = 7, /** Generic Hard Trap vector */
-    TRAPS_NVM_ERR = 12, /** Generic Soft Trap vector */
-    TRAPS_DMT_ERR = 8, /** Generic Soft Trap vector */
-    TRAPS_DAE_ERR = 9, /** Generic Soft Trap vector */
-    TRAPS_DOOVR_ERR = 10, /** Generic Soft Trap vector */
+	/* ----- Traps ----- */
+	TRAPS_OSC_FAIL = 0,    /** Oscillator Fail Trap vector */
+	TRAPS_STACK_ERR = 1,   /** Stack Error Trap Vector */
+	TRAPS_ADDRESS_ERR = 2, /** Address error Trap vector */
+	TRAPS_MATH_ERR = 3,    /** Math Error Trap vector */
+	TRAPS_DMAC_ERR = 4,    /** DMAC Error Trap vector */
+	TRAPS_HARD_ERR = 7,    /** Generic Hard Trap vector */
+	TRAPS_NVM_ERR = 12,    /** Generic Soft Trap vector */
+	TRAPS_DMT_ERR = 8,     /** Generic Soft Trap vector */
+	TRAPS_DAE_ERR = 9,     /** Generic Soft Trap vector */
+	TRAPS_DOOVR_ERR = 10,  /** Generic Soft Trap vector */
 } TRAPS_ERROR_CODE;
 /**
   @Summary

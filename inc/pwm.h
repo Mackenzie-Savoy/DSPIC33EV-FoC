@@ -54,9 +54,9 @@
 #include <stdbool.h>
 #include <stdlib.h>
 
-#ifdef __cplusplus  // Provide C++ Compatibility
+#ifdef __cplusplus // Provide C++ Compatibility
 
-    extern "C" {
+extern "C" {
 
 #endif
 
@@ -74,18 +74,18 @@
  Remarks:
    None
  */
-#define PWM_OVERRIDE_DATA_MASK                  0x00c0
-#define PWM_OVERRIDE_DATA_POSITION              6
-#define PWM_OVERRIDE_DATA_HIGH_MASK             0x0080
-#define PWM_OVERRIDE_DATA_HIGH_POSITION         7
-#define PWM_OVERRIDE_DATA_LOW_MASK              0x0040
-#define PWM_OVERRIDE_DATA_LOW_POSITION          6
-#define PWM_OVERRIDE_HIGH_MASK                  0x0200
-#define PWM_OVERRIDE_LOW_MASK                   0x0100
-#define PWM_FAULT_LATCH_MASK                    0x0003
-#define PWM_FAULT_LATCH_POSITION                0
-#define PWM_FAULT_LATCH_ENABLE_VALUE            0x0000
-#define PWM_FAULT_LATCH_DISABLE_VALUE           0x0011
+#define PWM_OVERRIDE_DATA_MASK 0x00c0
+#define PWM_OVERRIDE_DATA_POSITION 6
+#define PWM_OVERRIDE_DATA_HIGH_MASK 0x0080
+#define PWM_OVERRIDE_DATA_HIGH_POSITION 7
+#define PWM_OVERRIDE_DATA_LOW_MASK 0x0040
+#define PWM_OVERRIDE_DATA_LOW_POSITION 6
+#define PWM_OVERRIDE_HIGH_MASK 0x0200
+#define PWM_OVERRIDE_LOW_MASK 0x0100
+#define PWM_FAULT_LATCH_MASK 0x0003
+#define PWM_FAULT_LATCH_POSITION 0
+#define PWM_FAULT_LATCH_ENABLE_VALUE 0x0000
+#define PWM_FAULT_LATCH_DISABLE_VALUE 0x0011
 
 /** PWM Generator Definition
  
@@ -98,11 +98,11 @@
  Remarks:
    None
  */
-typedef enum 
+typedef enum
 {
-    PWM_GENERATOR_1 =  1,       
-    PWM_GENERATOR_2 =  2,       
-    PWM_GENERATOR_3 =  3,       
+	PWM_GENERATOR_1 = 1,
+	PWM_GENERATOR_2 = 2,
+	PWM_GENERATOR_3 = 3,
 } PWM_GENERATOR;
 
 /** PWM Generator Interrupt Definition
@@ -116,11 +116,11 @@ typedef enum
  Remarks:
    None
  */
-typedef enum 
+typedef enum
 {
-    PWM_GENERATOR_INTERRUPT_FAULT =  1,       
-    PWM_GENERATOR_INTERRUPT_CURRENT_LIMIT =  2,
-    PWM_GENERATOR_INTERRUPT_TRIGGER =  3,	
+	PWM_GENERATOR_INTERRUPT_FAULT = 1,
+	PWM_GENERATOR_INTERRUPT_CURRENT_LIMIT = 2,
+	PWM_GENERATOR_INTERRUPT_TRIGGER = 3,
 } PWM_GENERATOR_INTERRUPT;
 
 /**
@@ -167,7 +167,7 @@ typedef enum
     PWM_Enable();
     </code>
 */
-void PWM_Initialize (void);
+void PWM_Initialize(void);
 
 /**
   @Summary
@@ -189,7 +189,7 @@ void PWM_Initialize (void);
 */
 inline static void PWM_Enable(void)
 {
-	PTCONbits.PTEN = true; 
+	PTCONbits.PTEN = true;
 }
 
 /**
@@ -212,7 +212,7 @@ inline static void PWM_Enable(void)
 */
 inline static void PWM_Disable(void)
 {
-	PTCONbits.PTEN = false; 
+	PTCONbits.PTEN = false;
 }
 
 /**
@@ -239,7 +239,7 @@ inline static void PWM_Disable(void)
 */
 inline static void PWM_MasterPeriodSet(uint16_t masterPeriod)
 {
-    PTPER = masterPeriod;
+	PTPER = masterPeriod;
 }
 
 /**
@@ -266,7 +266,7 @@ inline static void PWM_MasterPeriodSet(uint16_t masterPeriod)
 */
 inline static void PWM_MasterDutyCycleSet(uint16_t masterDutyCycle)
 {
-    MDC = masterDutyCycle;
+	MDC = masterDutyCycle;
 }
 
 /**
@@ -293,21 +293,22 @@ inline static void PWM_MasterDutyCycleSet(uint16_t masterDutyCycle)
     genNum = PWM_GENERATOR_1;
     PWM_PeriodSet(genNum, period);
     </code>
-*/  
+*/
 inline static void PWM_PeriodSet(PWM_GENERATOR genNum, uint16_t period)
 {
-    switch(genNum) { 
-        case PWM_GENERATOR_1:
-                PHASE1 = period;                
-                break;       
-        case PWM_GENERATOR_2:
-                PHASE2 = period;                
-                break;       
-        case PWM_GENERATOR_3:
-                PHASE3 = period;                
-                break;       
-        default:break;  
-    }
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			PHASE1 = period;
+			break;
+		case PWM_GENERATOR_2:
+			PHASE2 = period;
+			break;
+		case PWM_GENERATOR_3:
+			PHASE3 = period;
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -335,21 +336,22 @@ inline static void PWM_PeriodSet(PWM_GENERATOR genNum, uint16_t period)
     genNum = PWM_GENERATOR_1;
     PWM_DutyCycleSet(genNum, dutyCycle);
     </code>
-*/  
+*/
 inline static void PWM_DutyCycleSet(PWM_GENERATOR genNum, uint16_t dutyCycle)
 {
-    switch(genNum) { 
-        case PWM_GENERATOR_1:
-                PDC1 = dutyCycle;                
-                break;       
-        case PWM_GENERATOR_2:
-                PDC2 = dutyCycle;                
-                break;       
-        case PWM_GENERATOR_3:
-                PDC3 = dutyCycle;                
-                break;       
-        default:break;  
-    }
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			PDC1 = dutyCycle;
+			break;
+		case PWM_GENERATOR_2:
+			PDC2 = dutyCycle;
+			break;
+		case PWM_GENERATOR_3:
+			PDC3 = dutyCycle;
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -377,27 +379,28 @@ inline static void PWM_DutyCycleSet(PWM_GENERATOR genNum, uint16_t dutyCycle)
     genNum = PWM_GENERATOR_1;
     PWM_OverrideDataSet(genNum, overrideData);
     </code>
-*/  
+*/
 inline static void PWM_OverrideDataSet(PWM_GENERATOR genNum, uint16_t overrideData)
 {
-    switch(genNum) { 
-        case PWM_GENERATOR_1:
-                overrideData = ((overrideData & 0x0003)<< PWM_OVERRIDE_DATA_POSITION);
-                overrideData = (IOCON1 & (~(PWM_OVERRIDE_DATA_MASK))) | overrideData;
-                __builtin_write_PWMSFR(&IOCON1, overrideData, &PWMKEY); 
-                break;       
-        case PWM_GENERATOR_2:
-                overrideData = ((overrideData & 0x0003)<< PWM_OVERRIDE_DATA_POSITION);
-                overrideData = (IOCON2 & (~(PWM_OVERRIDE_DATA_MASK))) | overrideData;
-                __builtin_write_PWMSFR(&IOCON2, overrideData, &PWMKEY); 
-                break;       
-        case PWM_GENERATOR_3:
-                overrideData = ((overrideData & 0x0003)<< PWM_OVERRIDE_DATA_POSITION);
-                overrideData = (IOCON3 & (~(PWM_OVERRIDE_DATA_MASK))) | overrideData;
-                __builtin_write_PWMSFR(&IOCON3, overrideData, &PWMKEY); 
-                break;       
-        default:break;  
-    }
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			overrideData = ((overrideData & 0x0003) << PWM_OVERRIDE_DATA_POSITION);
+			overrideData = (IOCON1 & (~(PWM_OVERRIDE_DATA_MASK))) | overrideData;
+			__builtin_write_PWMSFR(&IOCON1, overrideData, &PWMKEY);
+			break;
+		case PWM_GENERATOR_2:
+			overrideData = ((overrideData & 0x0003) << PWM_OVERRIDE_DATA_POSITION);
+			overrideData = (IOCON2 & (~(PWM_OVERRIDE_DATA_MASK))) | overrideData;
+			__builtin_write_PWMSFR(&IOCON2, overrideData, &PWMKEY);
+			break;
+		case PWM_GENERATOR_3:
+			overrideData = ((overrideData & 0x0003) << PWM_OVERRIDE_DATA_POSITION);
+			overrideData = (IOCON3 & (~(PWM_OVERRIDE_DATA_MASK))) | overrideData;
+			__builtin_write_PWMSFR(&IOCON3, overrideData, &PWMKEY);
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -427,29 +430,30 @@ inline static void PWM_OverrideDataSet(PWM_GENERATOR genNum, uint16_t overrideDa
     genNum = PWM_GENERATOR_1;
     PWM_OverrideDataHighSet(genNum, overrideDataHigh);
     </code>
-*/  
+*/
 inline static void PWM_OverrideDataHighSet(PWM_GENERATOR genNum, bool overrideDataHigh)
 {
-    uint16_t overrideData;
-    
-    switch(genNum) { 
-        case PWM_GENERATOR_1:
-                overrideData = (overrideDataHigh << PWM_OVERRIDE_DATA_HIGH_POSITION);
-                overrideData = (IOCON1 & (~(PWM_OVERRIDE_DATA_HIGH_MASK))) | overrideData;
-                __builtin_write_PWMSFR(&IOCON1, overrideData, &PWMKEY);
-                break;       
-        case PWM_GENERATOR_2:
-                overrideData = (overrideDataHigh << PWM_OVERRIDE_DATA_HIGH_POSITION);
-                overrideData = (IOCON2 & (~(PWM_OVERRIDE_DATA_HIGH_MASK))) | overrideData;
-                __builtin_write_PWMSFR(&IOCON2, overrideData, &PWMKEY);
-                break;       
-        case PWM_GENERATOR_3:
-                overrideData = (overrideDataHigh << PWM_OVERRIDE_DATA_HIGH_POSITION);
-                overrideData = (IOCON3 & (~(PWM_OVERRIDE_DATA_HIGH_MASK))) | overrideData;
-                __builtin_write_PWMSFR(&IOCON3, overrideData, &PWMKEY);
-                break;       
-        default:break;  
-    }
+	uint16_t overrideData;
+
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			overrideData = (overrideDataHigh << PWM_OVERRIDE_DATA_HIGH_POSITION);
+			overrideData = (IOCON1 & (~(PWM_OVERRIDE_DATA_HIGH_MASK))) | overrideData;
+			__builtin_write_PWMSFR(&IOCON1, overrideData, &PWMKEY);
+			break;
+		case PWM_GENERATOR_2:
+			overrideData = (overrideDataHigh << PWM_OVERRIDE_DATA_HIGH_POSITION);
+			overrideData = (IOCON2 & (~(PWM_OVERRIDE_DATA_HIGH_MASK))) | overrideData;
+			__builtin_write_PWMSFR(&IOCON2, overrideData, &PWMKEY);
+			break;
+		case PWM_GENERATOR_3:
+			overrideData = (overrideDataHigh << PWM_OVERRIDE_DATA_HIGH_POSITION);
+			overrideData = (IOCON3 & (~(PWM_OVERRIDE_DATA_HIGH_MASK))) | overrideData;
+			__builtin_write_PWMSFR(&IOCON3, overrideData, &PWMKEY);
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -478,29 +482,30 @@ inline static void PWM_OverrideDataHighSet(PWM_GENERATOR genNum, bool overrideDa
     genNum = PWM_GENERATOR_1;
     PWM_OverrideDataLowSet(genNum, overrideDataLow);
     </code>
-*/  
+*/
 inline static void PWM_OverrideDataLowSet(PWM_GENERATOR genNum, bool overrideDataLow)
 {
-    uint16_t overrideData;
-    
-    switch(genNum) { 
-        case PWM_GENERATOR_1:
-                overrideData = (overrideDataLow << PWM_OVERRIDE_DATA_LOW_POSITION);
-                overrideData = (IOCON1 & (~(PWM_OVERRIDE_DATA_LOW_MASK))) | overrideData;
-                __builtin_write_PWMSFR(&IOCON1, overrideData, &PWMKEY);
-                break;       
-        case PWM_GENERATOR_2:
-                overrideData = (overrideDataLow << PWM_OVERRIDE_DATA_LOW_POSITION);
-                overrideData = (IOCON2 & (~(PWM_OVERRIDE_DATA_LOW_MASK))) | overrideData;
-                __builtin_write_PWMSFR(&IOCON2, overrideData, &PWMKEY);
-                break;       
-        case PWM_GENERATOR_3:
-                overrideData = (overrideDataLow << PWM_OVERRIDE_DATA_LOW_POSITION);
-                overrideData = (IOCON3 & (~(PWM_OVERRIDE_DATA_LOW_MASK))) | overrideData;
-                __builtin_write_PWMSFR(&IOCON3, overrideData, &PWMKEY);
-                break;       
-        default:break;  
-    }
+	uint16_t overrideData;
+
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			overrideData = (overrideDataLow << PWM_OVERRIDE_DATA_LOW_POSITION);
+			overrideData = (IOCON1 & (~(PWM_OVERRIDE_DATA_LOW_MASK))) | overrideData;
+			__builtin_write_PWMSFR(&IOCON1, overrideData, &PWMKEY);
+			break;
+		case PWM_GENERATOR_2:
+			overrideData = (overrideDataLow << PWM_OVERRIDE_DATA_LOW_POSITION);
+			overrideData = (IOCON2 & (~(PWM_OVERRIDE_DATA_LOW_MASK))) | overrideData;
+			__builtin_write_PWMSFR(&IOCON2, overrideData, &PWMKEY);
+			break;
+		case PWM_GENERATOR_3:
+			overrideData = (overrideDataLow << PWM_OVERRIDE_DATA_LOW_POSITION);
+			overrideData = (IOCON3 & (~(PWM_OVERRIDE_DATA_LOW_MASK))) | overrideData;
+			__builtin_write_PWMSFR(&IOCON3, overrideData, &PWMKEY);
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -528,20 +533,21 @@ inline static void PWM_OverrideDataLowSet(PWM_GENERATOR genNum, bool overrideDat
 */
 inline static uint16_t PWM_OverrideDataGet(PWM_GENERATOR genNum)
 {
-    uint16_t overrideData;
-    switch(genNum) { 
-        case PWM_GENERATOR_1:
-                overrideData = IOCON1bits.OVRDAT;                 
-                break;       
-        case PWM_GENERATOR_2:
-                overrideData = IOCON2bits.OVRDAT;                 
-                break;       
-        case PWM_GENERATOR_3:
-                overrideData = IOCON3bits.OVRDAT;                 
-                break;       
-        default:break;  
-    }
-    return overrideData;
+	uint16_t overrideData;
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			overrideData = IOCON1bits.OVRDAT;
+			break;
+		case PWM_GENERATOR_2:
+			overrideData = IOCON2bits.OVRDAT;
+			break;
+		case PWM_GENERATOR_3:
+			overrideData = IOCON3bits.OVRDAT;
+			break;
+		default:
+			break;
+	}
+	return overrideData;
 }
 
 /**
@@ -565,21 +571,22 @@ inline static uint16_t PWM_OverrideDataGet(PWM_GENERATOR genNum)
     genNum = PWM_GENERATOR_1;
     PWM_OverrideHighEnable(genNum);
     </code>
-*/  
+*/
 inline static void PWM_OverrideHighEnable(PWM_GENERATOR genNum)
 {
-    switch(genNum) { 
-        case PWM_GENERATOR_1:
-                __builtin_write_PWMSFR(&IOCON1, (IOCON1 | (PWM_OVERRIDE_HIGH_MASK)), &PWMKEY); 
-                break;       
-        case PWM_GENERATOR_2:
-                __builtin_write_PWMSFR(&IOCON2, (IOCON2 | (PWM_OVERRIDE_HIGH_MASK)), &PWMKEY); 
-                break;       
-        case PWM_GENERATOR_3:
-                __builtin_write_PWMSFR(&IOCON3, (IOCON3 | (PWM_OVERRIDE_HIGH_MASK)), &PWMKEY); 
-                break;       
-        default:break;  
-    }
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			__builtin_write_PWMSFR(&IOCON1, (IOCON1 | (PWM_OVERRIDE_HIGH_MASK)), &PWMKEY);
+			break;
+		case PWM_GENERATOR_2:
+			__builtin_write_PWMSFR(&IOCON2, (IOCON2 | (PWM_OVERRIDE_HIGH_MASK)), &PWMKEY);
+			break;
+		case PWM_GENERATOR_3:
+			__builtin_write_PWMSFR(&IOCON3, (IOCON3 | (PWM_OVERRIDE_HIGH_MASK)), &PWMKEY);
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -603,21 +610,22 @@ inline static void PWM_OverrideHighEnable(PWM_GENERATOR genNum)
     genNum = PWM_GENERATOR_1;
     PWM_OverrideLowEnable(genNum);
     </code>
-*/  
+*/
 inline static void PWM_OverrideLowEnable(PWM_GENERATOR genNum)
 {
-    switch(genNum) { 
-        case PWM_GENERATOR_1:
-                __builtin_write_PWMSFR(&IOCON1, (IOCON1 | (PWM_OVERRIDE_LOW_MASK)), &PWMKEY);
-                break;       
-        case PWM_GENERATOR_2:
-                __builtin_write_PWMSFR(&IOCON2, (IOCON2 | (PWM_OVERRIDE_LOW_MASK)), &PWMKEY);
-                break;       
-        case PWM_GENERATOR_3:
-                __builtin_write_PWMSFR(&IOCON3, (IOCON3 | (PWM_OVERRIDE_LOW_MASK)), &PWMKEY);
-                break;       
-        default:break;  
-    }
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			__builtin_write_PWMSFR(&IOCON1, (IOCON1 | (PWM_OVERRIDE_LOW_MASK)), &PWMKEY);
+			break;
+		case PWM_GENERATOR_2:
+			__builtin_write_PWMSFR(&IOCON2, (IOCON2 | (PWM_OVERRIDE_LOW_MASK)), &PWMKEY);
+			break;
+		case PWM_GENERATOR_3:
+			__builtin_write_PWMSFR(&IOCON3, (IOCON3 | (PWM_OVERRIDE_LOW_MASK)), &PWMKEY);
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -641,21 +649,22 @@ inline static void PWM_OverrideLowEnable(PWM_GENERATOR genNum)
     genNum = PWM_GENERATOR_1;
     PWM_OverrideHighDisable(genNum);
     </code>
-*/  
+*/
 inline static void PWM_OverrideHighDisable(PWM_GENERATOR genNum)
 {
-    switch(genNum) { 
-        case PWM_GENERATOR_1:
-                __builtin_write_PWMSFR(&IOCON1, (IOCON1 & (~(PWM_OVERRIDE_HIGH_MASK))), &PWMKEY);
-                break;       
-        case PWM_GENERATOR_2:
-                __builtin_write_PWMSFR(&IOCON2, (IOCON2 & (~(PWM_OVERRIDE_HIGH_MASK))), &PWMKEY);
-                break;       
-        case PWM_GENERATOR_3:
-                __builtin_write_PWMSFR(&IOCON3, (IOCON3 & (~(PWM_OVERRIDE_HIGH_MASK))), &PWMKEY);
-                break;       
-        default:break;  
-    }
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			__builtin_write_PWMSFR(&IOCON1, (IOCON1 & (~(PWM_OVERRIDE_HIGH_MASK))), &PWMKEY);
+			break;
+		case PWM_GENERATOR_2:
+			__builtin_write_PWMSFR(&IOCON2, (IOCON2 & (~(PWM_OVERRIDE_HIGH_MASK))), &PWMKEY);
+			break;
+		case PWM_GENERATOR_3:
+			__builtin_write_PWMSFR(&IOCON3, (IOCON3 & (~(PWM_OVERRIDE_HIGH_MASK))), &PWMKEY);
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -679,21 +688,22 @@ inline static void PWM_OverrideHighDisable(PWM_GENERATOR genNum)
     genNum = PWM_GENERATOR_1;
     PWM_OverrideLowDisable(genNum);
     </code>
-*/  
+*/
 inline static void PWM_OverrideLowDisable(PWM_GENERATOR genNum)
 {
-    switch(genNum) { 
-        case PWM_GENERATOR_1:
-                __builtin_write_PWMSFR(&IOCON1, (IOCON1 & (~(PWM_OVERRIDE_LOW_MASK))), &PWMKEY);
-                break;       
-        case PWM_GENERATOR_2:
-                __builtin_write_PWMSFR(&IOCON2, (IOCON2 & (~(PWM_OVERRIDE_LOW_MASK))), &PWMKEY);
-                break;       
-        case PWM_GENERATOR_3:
-                __builtin_write_PWMSFR(&IOCON3, (IOCON3 & (~(PWM_OVERRIDE_LOW_MASK))), &PWMKEY);
-                break;       
-        default:break;  
-    }
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			__builtin_write_PWMSFR(&IOCON1, (IOCON1 & (~(PWM_OVERRIDE_LOW_MASK))), &PWMKEY);
+			break;
+		case PWM_GENERATOR_2:
+			__builtin_write_PWMSFR(&IOCON2, (IOCON2 & (~(PWM_OVERRIDE_LOW_MASK))), &PWMKEY);
+			break;
+		case PWM_GENERATOR_3:
+			__builtin_write_PWMSFR(&IOCON3, (IOCON3 & (~(PWM_OVERRIDE_LOW_MASK))), &PWMKEY);
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -719,21 +729,22 @@ inline static void PWM_OverrideLowDisable(PWM_GENERATOR genNum)
     
     PWM_DeadTimeLowSet(PWM_GENERATOR_1, deadtimeLow);
     </code>
-*/  
+*/
 inline static void PWM_DeadTimeLowSet(PWM_GENERATOR genNum, uint16_t deadtimeLow)
 {
-    switch(genNum) { 
-        case PWM_GENERATOR_1:
-                DTR1 = deadtimeLow;                
-                break;          
-        case PWM_GENERATOR_2:
-                DTR2 = deadtimeLow;                
-                break;          
-        case PWM_GENERATOR_3:
-                DTR3 = deadtimeLow;                
-                break;          
-        default:break;  
-    }
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			DTR1 = deadtimeLow;
+			break;
+		case PWM_GENERATOR_2:
+			DTR2 = deadtimeLow;
+			break;
+		case PWM_GENERATOR_3:
+			DTR3 = deadtimeLow;
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -759,21 +770,22 @@ inline static void PWM_DeadTimeLowSet(PWM_GENERATOR genNum, uint16_t deadtimeLow
     
     PWM_DeadTimeHighSet(PWM_GENERATOR_1, deadtimeHigh);
     </code>
-*/  
+*/
 inline static void PWM_DeadTimeHighSet(PWM_GENERATOR genNum, uint16_t deadtimeHigh)
 {
-    switch(genNum) { 
-        case PWM_GENERATOR_1:
-                ALTDTR1 = deadtimeHigh;                
-                break;   
-        case PWM_GENERATOR_2:
-                ALTDTR2 = deadtimeHigh;                
-                break;   
-        case PWM_GENERATOR_3:
-                ALTDTR3 = deadtimeHigh;                
-                break;   
-        default:break;  
-    }
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			ALTDTR1 = deadtimeHigh;
+			break;
+		case PWM_GENERATOR_2:
+			ALTDTR2 = deadtimeHigh;
+			break;
+		case PWM_GENERATOR_3:
+			ALTDTR3 = deadtimeHigh;
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -799,24 +811,25 @@ inline static void PWM_DeadTimeHighSet(PWM_GENERATOR genNum, uint16_t deadtimeHi
     
     PWM_DeadTimeHighSet(PWM_GENERATOR_1, deadtime);
     </code>
-*/  
+*/
 inline static void PWM_DeadTimeSet(PWM_GENERATOR genNum, uint16_t deadtime)
 {
-    switch(genNum) { 
-        case PWM_GENERATOR_1:
-                DTR1 = deadtime; 
-                ALTDTR1 = deadtime;				
-                break;   
-        case PWM_GENERATOR_2:
-                DTR2 = deadtime; 
-                ALTDTR2 = deadtime;				
-                break;   
-        case PWM_GENERATOR_3:
-                DTR3 = deadtime; 
-                ALTDTR3 = deadtime;				
-                break;   
-        default:break;  
-    }
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			DTR1 = deadtime;
+			ALTDTR1 = deadtime;
+			break;
+		case PWM_GENERATOR_2:
+			DTR2 = deadtime;
+			ALTDTR2 = deadtime;
+			break;
+		case PWM_GENERATOR_3:
+			DTR3 = deadtime;
+			ALTDTR3 = deadtime;
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -844,21 +857,22 @@ inline static void PWM_DeadTimeSet(PWM_GENERATOR genNum, uint16_t deadtime)
     genNum = PWM_GENERATOR_1;
     PWM_TriggerCompareValueSet(genNum, trigCompValue);
     </code>
-*/  
+*/
 inline static void PWM_TriggerCompareValueSet(PWM_GENERATOR genNum, uint16_t trigCompValue)
 {
-    switch(genNum) { 
-        case PWM_GENERATOR_1: 
-                TRIG1 = trigCompValue;               
-                break;       
-        case PWM_GENERATOR_2: 
-                TRIG2 = trigCompValue;               
-                break;       
-        case PWM_GENERATOR_3: 
-                TRIG3 = trigCompValue;               
-                break;       
-        default:break;  
-    }
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			TRIG1 = trigCompValue;
+			break;
+		case PWM_GENERATOR_2:
+			TRIG2 = trigCompValue;
+			break;
+		case PWM_GENERATOR_3:
+			TRIG3 = trigCompValue;
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -885,54 +899,58 @@ inline static void PWM_TriggerCompareValueSet(PWM_GENERATOR genNum, uint16_t tri
     interrupt = PWM_GENERATOR_INTERRUPT_TRIGGER;
     PWM_GeneratorInterruptEnable(genNum, interrupt);
     </code>
-*/ 
+*/
 inline static void PWM_GeneratorInterruptEnable(PWM_GENERATOR genNum, PWM_GENERATOR_INTERRUPT interrupt)
 {
-    switch(genNum) { 
-        case PWM_GENERATOR_1:
-				switch(interrupt) { 
-					case PWM_GENERATOR_INTERRUPT_FAULT:
-							PWMCON1bits.FLTIEN = true;               
-							break;       
-					case PWM_GENERATOR_INTERRUPT_CURRENT_LIMIT:
-							PWMCON1bits.CLIEN = true;
-							break;
-					case PWM_GENERATOR_INTERRUPT_TRIGGER:
-							PWMCON1bits.TRGIEN = true;
-							break;							
-					default:break;  
-				}              
-                break; 
-        case PWM_GENERATOR_2:
-				switch(interrupt) { 
-					case PWM_GENERATOR_INTERRUPT_FAULT:
-							PWMCON2bits.FLTIEN = true;               
-							break;       
-					case PWM_GENERATOR_INTERRUPT_CURRENT_LIMIT:
-							PWMCON2bits.CLIEN = true;
-							break;
-					case PWM_GENERATOR_INTERRUPT_TRIGGER:
-							PWMCON2bits.TRGIEN = true;
-							break;							
-					default:break;  
-				}              
-                break; 
-        case PWM_GENERATOR_3:
-				switch(interrupt) { 
-					case PWM_GENERATOR_INTERRUPT_FAULT:
-							PWMCON3bits.FLTIEN = true;               
-							break;       
-					case PWM_GENERATOR_INTERRUPT_CURRENT_LIMIT:
-							PWMCON3bits.CLIEN = true;
-							break;
-					case PWM_GENERATOR_INTERRUPT_TRIGGER:
-							PWMCON3bits.TRGIEN = true;
-							break;							
-					default:break;  
-				}              
-                break; 
-        default:break;  
-    }
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			switch (interrupt) {
+				case PWM_GENERATOR_INTERRUPT_FAULT:
+					PWMCON1bits.FLTIEN = true;
+					break;
+				case PWM_GENERATOR_INTERRUPT_CURRENT_LIMIT:
+					PWMCON1bits.CLIEN = true;
+					break;
+				case PWM_GENERATOR_INTERRUPT_TRIGGER:
+					PWMCON1bits.TRGIEN = true;
+					break;
+				default:
+					break;
+			}
+			break;
+		case PWM_GENERATOR_2:
+			switch (interrupt) {
+				case PWM_GENERATOR_INTERRUPT_FAULT:
+					PWMCON2bits.FLTIEN = true;
+					break;
+				case PWM_GENERATOR_INTERRUPT_CURRENT_LIMIT:
+					PWMCON2bits.CLIEN = true;
+					break;
+				case PWM_GENERATOR_INTERRUPT_TRIGGER:
+					PWMCON2bits.TRGIEN = true;
+					break;
+				default:
+					break;
+			}
+			break;
+		case PWM_GENERATOR_3:
+			switch (interrupt) {
+				case PWM_GENERATOR_INTERRUPT_FAULT:
+					PWMCON3bits.FLTIEN = true;
+					break;
+				case PWM_GENERATOR_INTERRUPT_CURRENT_LIMIT:
+					PWMCON3bits.CLIEN = true;
+					break;
+				case PWM_GENERATOR_INTERRUPT_TRIGGER:
+					PWMCON3bits.TRGIEN = true;
+					break;
+				default:
+					break;
+			}
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -959,54 +977,58 @@ inline static void PWM_GeneratorInterruptEnable(PWM_GENERATOR genNum, PWM_GENERA
     interrupt = PWM_GENERATOR_INTERRUPT_TRIGGER;
     PWM_GeneratorInterruptDisable(genNum, interrupt);
     </code>
-*/ 
+*/
 inline static void PWM_GeneratorInterruptDisable(PWM_GENERATOR genNum, PWM_GENERATOR_INTERRUPT interrupt)
 {
-    switch(genNum) { 
-        case PWM_GENERATOR_1:
-				switch(interrupt) { 
-					case PWM_GENERATOR_INTERRUPT_FAULT:
-							PWMCON1bits.FLTIEN = false;               
-							break;       
-					case PWM_GENERATOR_INTERRUPT_CURRENT_LIMIT:
-							PWMCON1bits.CLIEN = false;
-							break;
-					case PWM_GENERATOR_INTERRUPT_TRIGGER:
-							PWMCON1bits.TRGIEN = false;
-							break;							
-					default:break;  
-				}              
-                break;  
-        case PWM_GENERATOR_2:
-				switch(interrupt) { 
-					case PWM_GENERATOR_INTERRUPT_FAULT:
-							PWMCON2bits.FLTIEN = false;               
-							break;       
-					case PWM_GENERATOR_INTERRUPT_CURRENT_LIMIT:
-							PWMCON2bits.CLIEN = false;
-							break;
-					case PWM_GENERATOR_INTERRUPT_TRIGGER:
-							PWMCON2bits.TRGIEN = false;
-							break;							
-					default:break;  
-				}              
-                break;  
-        case PWM_GENERATOR_3:
-				switch(interrupt) { 
-					case PWM_GENERATOR_INTERRUPT_FAULT:
-							PWMCON3bits.FLTIEN = false;               
-							break;       
-					case PWM_GENERATOR_INTERRUPT_CURRENT_LIMIT:
-							PWMCON3bits.CLIEN = false;
-							break;
-					case PWM_GENERATOR_INTERRUPT_TRIGGER:
-							PWMCON3bits.TRGIEN = false;
-							break;							
-					default:break;  
-				}              
-                break;  
-        default:break;  
-    }
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			switch (interrupt) {
+				case PWM_GENERATOR_INTERRUPT_FAULT:
+					PWMCON1bits.FLTIEN = false;
+					break;
+				case PWM_GENERATOR_INTERRUPT_CURRENT_LIMIT:
+					PWMCON1bits.CLIEN = false;
+					break;
+				case PWM_GENERATOR_INTERRUPT_TRIGGER:
+					PWMCON1bits.TRGIEN = false;
+					break;
+				default:
+					break;
+			}
+			break;
+		case PWM_GENERATOR_2:
+			switch (interrupt) {
+				case PWM_GENERATOR_INTERRUPT_FAULT:
+					PWMCON2bits.FLTIEN = false;
+					break;
+				case PWM_GENERATOR_INTERRUPT_CURRENT_LIMIT:
+					PWMCON2bits.CLIEN = false;
+					break;
+				case PWM_GENERATOR_INTERRUPT_TRIGGER:
+					PWMCON2bits.TRGIEN = false;
+					break;
+				default:
+					break;
+			}
+			break;
+		case PWM_GENERATOR_3:
+			switch (interrupt) {
+				case PWM_GENERATOR_INTERRUPT_FAULT:
+					PWMCON3bits.FLTIEN = false;
+					break;
+				case PWM_GENERATOR_INTERRUPT_CURRENT_LIMIT:
+					PWMCON3bits.CLIEN = false;
+					break;
+				case PWM_GENERATOR_INTERRUPT_TRIGGER:
+					PWMCON3bits.TRGIEN = false;
+					break;
+				default:
+					break;
+			}
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -1036,60 +1058,64 @@ inline static void PWM_GeneratorInterruptDisable(PWM_GENERATOR genNum, PWM_GENER
 */
 inline static void PWM_GeneratorEventStatusClear(PWM_GENERATOR genNum, PWM_GENERATOR_INTERRUPT interrupt)
 {
-    switch(genNum) { 
-        case PWM_GENERATOR_1:
-				switch(interrupt) { 
-					case PWM_GENERATOR_INTERRUPT_FAULT:
-							PWMCON1bits.FLTIEN = false;
-							PWMCON1bits.FLTIEN = true;							
-							break;       
-					case PWM_GENERATOR_INTERRUPT_CURRENT_LIMIT:
-							PWMCON1bits.CLIEN = false;
-							PWMCON1bits.CLIEN = true;
-							break;
-					case PWM_GENERATOR_INTERRUPT_TRIGGER:
-							PWMCON1bits.TRGIEN = false;
-							PWMCON1bits.TRGIEN = true;
-							break;							
-					default:break;  
-				}              
-                break; 
-        case PWM_GENERATOR_2:
-				switch(interrupt) { 
-					case PWM_GENERATOR_INTERRUPT_FAULT:
-							PWMCON2bits.FLTIEN = false;
-							PWMCON2bits.FLTIEN = true;							
-							break;       
-					case PWM_GENERATOR_INTERRUPT_CURRENT_LIMIT:
-							PWMCON2bits.CLIEN = false;
-							PWMCON2bits.CLIEN = true;
-							break;
-					case PWM_GENERATOR_INTERRUPT_TRIGGER:
-							PWMCON2bits.TRGIEN = false;
-							PWMCON2bits.TRGIEN = true;
-							break;							
-					default:break;  
-				}              
-                break; 
-        case PWM_GENERATOR_3:
-				switch(interrupt) { 
-					case PWM_GENERATOR_INTERRUPT_FAULT:
-							PWMCON3bits.FLTIEN = false;
-							PWMCON3bits.FLTIEN = true;							
-							break;       
-					case PWM_GENERATOR_INTERRUPT_CURRENT_LIMIT:
-							PWMCON3bits.CLIEN = false;
-							PWMCON3bits.CLIEN = true;
-							break;
-					case PWM_GENERATOR_INTERRUPT_TRIGGER:
-							PWMCON3bits.TRGIEN = false;
-							PWMCON3bits.TRGIEN = true;
-							break;							
-					default:break;  
-				}              
-                break; 
-        default:break;  
-    }
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			switch (interrupt) {
+				case PWM_GENERATOR_INTERRUPT_FAULT:
+					PWMCON1bits.FLTIEN = false;
+					PWMCON1bits.FLTIEN = true;
+					break;
+				case PWM_GENERATOR_INTERRUPT_CURRENT_LIMIT:
+					PWMCON1bits.CLIEN = false;
+					PWMCON1bits.CLIEN = true;
+					break;
+				case PWM_GENERATOR_INTERRUPT_TRIGGER:
+					PWMCON1bits.TRGIEN = false;
+					PWMCON1bits.TRGIEN = true;
+					break;
+				default:
+					break;
+			}
+			break;
+		case PWM_GENERATOR_2:
+			switch (interrupt) {
+				case PWM_GENERATOR_INTERRUPT_FAULT:
+					PWMCON2bits.FLTIEN = false;
+					PWMCON2bits.FLTIEN = true;
+					break;
+				case PWM_GENERATOR_INTERRUPT_CURRENT_LIMIT:
+					PWMCON2bits.CLIEN = false;
+					PWMCON2bits.CLIEN = true;
+					break;
+				case PWM_GENERATOR_INTERRUPT_TRIGGER:
+					PWMCON2bits.TRGIEN = false;
+					PWMCON2bits.TRGIEN = true;
+					break;
+				default:
+					break;
+			}
+			break;
+		case PWM_GENERATOR_3:
+			switch (interrupt) {
+				case PWM_GENERATOR_INTERRUPT_FAULT:
+					PWMCON3bits.FLTIEN = false;
+					PWMCON3bits.FLTIEN = true;
+					break;
+				case PWM_GENERATOR_INTERRUPT_CURRENT_LIMIT:
+					PWMCON3bits.CLIEN = false;
+					PWMCON3bits.CLIEN = true;
+					break;
+				case PWM_GENERATOR_INTERRUPT_TRIGGER:
+					PWMCON3bits.TRGIEN = false;
+					PWMCON3bits.TRGIEN = true;
+					break;
+				default:
+					break;
+			}
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -1121,53 +1147,57 @@ inline static void PWM_GeneratorEventStatusClear(PWM_GENERATOR genNum, PWM_GENER
 */
 inline static bool PWM_GeneratorEventStatusGet(PWM_GENERATOR genNum, PWM_GENERATOR_INTERRUPT interrupt)
 {
-    bool status = false;
-	
-    switch(genNum) { 
-        case PWM_GENERATOR_1:
-				switch(interrupt) { 
-					case PWM_GENERATOR_INTERRUPT_FAULT:
-							status = PWMCON1bits.FLTSTAT;               
-							break;       
-					case PWM_GENERATOR_INTERRUPT_CURRENT_LIMIT:
-							status = PWMCON1bits.CLSTAT;
-							break;
-					case PWM_GENERATOR_INTERRUPT_TRIGGER:
-							status = PWMCON1bits.TRGSTAT;
-							break;							
-					default:break;  
-				}              
-                break; 
-        case PWM_GENERATOR_2:
-				switch(interrupt) { 
-					case PWM_GENERATOR_INTERRUPT_FAULT:
-							status = PWMCON2bits.FLTSTAT;               
-							break;       
-					case PWM_GENERATOR_INTERRUPT_CURRENT_LIMIT:
-							status = PWMCON2bits.CLSTAT;
-							break;
-					case PWM_GENERATOR_INTERRUPT_TRIGGER:
-							status = PWMCON2bits.TRGSTAT;
-							break;							
-					default:break;  
-				}              
-                break; 
-        case PWM_GENERATOR_3:
-				switch(interrupt) { 
-					case PWM_GENERATOR_INTERRUPT_FAULT:
-							status = PWMCON3bits.FLTSTAT;               
-							break;       
-					case PWM_GENERATOR_INTERRUPT_CURRENT_LIMIT:
-							status = PWMCON3bits.CLSTAT;
-							break;
-					case PWM_GENERATOR_INTERRUPT_TRIGGER:
-							status = PWMCON3bits.TRGSTAT;
-							break;							
-					default:break;  
-				}              
-                break; 
-        default:break;  
-    }
+	bool status = false;
+
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			switch (interrupt) {
+				case PWM_GENERATOR_INTERRUPT_FAULT:
+					status = PWMCON1bits.FLTSTAT;
+					break;
+				case PWM_GENERATOR_INTERRUPT_CURRENT_LIMIT:
+					status = PWMCON1bits.CLSTAT;
+					break;
+				case PWM_GENERATOR_INTERRUPT_TRIGGER:
+					status = PWMCON1bits.TRGSTAT;
+					break;
+				default:
+					break;
+			}
+			break;
+		case PWM_GENERATOR_2:
+			switch (interrupt) {
+				case PWM_GENERATOR_INTERRUPT_FAULT:
+					status = PWMCON2bits.FLTSTAT;
+					break;
+				case PWM_GENERATOR_INTERRUPT_CURRENT_LIMIT:
+					status = PWMCON2bits.CLSTAT;
+					break;
+				case PWM_GENERATOR_INTERRUPT_TRIGGER:
+					status = PWMCON2bits.TRGSTAT;
+					break;
+				default:
+					break;
+			}
+			break;
+		case PWM_GENERATOR_3:
+			switch (interrupt) {
+				case PWM_GENERATOR_INTERRUPT_FAULT:
+					status = PWMCON3bits.FLTSTAT;
+					break;
+				case PWM_GENERATOR_INTERRUPT_CURRENT_LIMIT:
+					status = PWMCON3bits.CLSTAT;
+					break;
+				case PWM_GENERATOR_INTERRUPT_TRIGGER:
+					status = PWMCON3bits.TRGSTAT;
+					break;
+				default:
+					break;
+			}
+			break;
+		default:
+			break;
+	}
 	return status;
 }
 
@@ -1192,10 +1222,10 @@ inline static bool PWM_GeneratorEventStatusGet(PWM_GENERATOR genNum, PWM_GENERAT
     
     PWM_SpecialEventPrimaryCompareValueSet(compareValue);
     </code>
-*/  
+*/
 inline static void PWM_SpecialEventPrimaryCompareValueSet(uint16_t compareValue)
 {
-    SEVTCMP = compareValue;
+	SEVTCMP = compareValue;
 }
 
 /**
@@ -1215,10 +1245,10 @@ inline static void PWM_SpecialEventPrimaryCompareValueSet(uint16_t compareValue)
     <code>
     PWM_SpecialEventTriggerInterruptFlagClear();
     </code>
-*/ 
+*/
 inline static void PWM_SpecialEventTriggerInterruptFlagClear(void)
 {
-    IFS3bits.PSEMIF = false;
+	IFS3bits.PSEMIF = false;
 }
 
 /**
@@ -1238,10 +1268,10 @@ inline static void PWM_SpecialEventTriggerInterruptFlagClear(void)
     <code>
     PWM_SpecialEventPrimaryInterruptEnable();
     </code>
-*/  
+*/
 inline static void PWM_SpecialEventPrimaryInterruptEnable(void)
 {
-	PTCONbits.SEIEN = true; 
+	PTCONbits.SEIEN = true;
 }
 
 /**
@@ -1261,10 +1291,10 @@ inline static void PWM_SpecialEventPrimaryInterruptEnable(void)
     <code>
     PWM_SpecialEventPrimaryInterruptDisable();
     </code>
-*/  
+*/
 inline static void PWM_SpecialEventPrimaryInterruptDisable(void)
 {
-	PTCONbits.SEIEN = false; 
+	PTCONbits.SEIEN = false;
 }
 
 /**
@@ -1288,26 +1318,27 @@ inline static void PWM_SpecialEventPrimaryInterruptDisable(void)
     genNum = PWM_GENERATOR_1;
     PWM_FaultModeLatchEnable(genNum);
     </code>
-*/ 
+*/
 inline static void PWM_FaultModeLatchEnable(PWM_GENERATOR genNum)
 {
-    uint16_t faultValue;
-    
-    switch(genNum) { 
-        case PWM_GENERATOR_1:
-                faultValue = ((FCLCON1 & (~(PWM_FAULT_LATCH_MASK))) | PWM_FAULT_LATCH_ENABLE_VALUE);
-                __builtin_write_PWMSFR(&FCLCON1, faultValue, &PWMKEY);
-                break;       
-        case PWM_GENERATOR_2:
-                faultValue = ((FCLCON2 & (~(PWM_FAULT_LATCH_MASK))) | PWM_FAULT_LATCH_ENABLE_VALUE);
-                __builtin_write_PWMSFR(&FCLCON2, faultValue, &PWMKEY);
-                break;       
-        case PWM_GENERATOR_3:
-                faultValue = ((FCLCON3 & (~(PWM_FAULT_LATCH_MASK))) | PWM_FAULT_LATCH_ENABLE_VALUE);
-                __builtin_write_PWMSFR(&FCLCON3, faultValue, &PWMKEY);
-                break;       
-        default:break;    
-    }
+	uint16_t faultValue;
+
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			faultValue = ((FCLCON1 & (~(PWM_FAULT_LATCH_MASK))) | PWM_FAULT_LATCH_ENABLE_VALUE);
+			__builtin_write_PWMSFR(&FCLCON1, faultValue, &PWMKEY);
+			break;
+		case PWM_GENERATOR_2:
+			faultValue = ((FCLCON2 & (~(PWM_FAULT_LATCH_MASK))) | PWM_FAULT_LATCH_ENABLE_VALUE);
+			__builtin_write_PWMSFR(&FCLCON2, faultValue, &PWMKEY);
+			break;
+		case PWM_GENERATOR_3:
+			faultValue = ((FCLCON3 & (~(PWM_FAULT_LATCH_MASK))) | PWM_FAULT_LATCH_ENABLE_VALUE);
+			__builtin_write_PWMSFR(&FCLCON3, faultValue, &PWMKEY);
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -1332,26 +1363,27 @@ inline static void PWM_FaultModeLatchEnable(PWM_GENERATOR genNum)
     genNum = PWM_GENERATOR_1;
     PWM_FaultModeLatchDisable(genNum);
     </code>
-*/  
+*/
 inline static void PWM_FaultModeLatchDisable(PWM_GENERATOR genNum)
 {
-    uint16_t faultValue;
-    
-    switch(genNum) { 
-        case PWM_GENERATOR_1: 
-                faultValue = ((FCLCON1 & (~(PWM_FAULT_LATCH_MASK))) | PWM_FAULT_LATCH_DISABLE_VALUE);
-                __builtin_write_PWMSFR(&FCLCON1, faultValue, &PWMKEY);
-                break;       
-        case PWM_GENERATOR_2: 
-                faultValue = ((FCLCON2 & (~(PWM_FAULT_LATCH_MASK))) | PWM_FAULT_LATCH_DISABLE_VALUE);
-                __builtin_write_PWMSFR(&FCLCON2, faultValue, &PWMKEY);
-                break;       
-        case PWM_GENERATOR_3: 
-                faultValue = ((FCLCON3 & (~(PWM_FAULT_LATCH_MASK))) | PWM_FAULT_LATCH_DISABLE_VALUE);
-                __builtin_write_PWMSFR(&FCLCON3, faultValue, &PWMKEY);
-                break;       
-        default:break;   
-    }   
+	uint16_t faultValue;
+
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			faultValue = ((FCLCON1 & (~(PWM_FAULT_LATCH_MASK))) | PWM_FAULT_LATCH_DISABLE_VALUE);
+			__builtin_write_PWMSFR(&FCLCON1, faultValue, &PWMKEY);
+			break;
+		case PWM_GENERATOR_2:
+			faultValue = ((FCLCON2 & (~(PWM_FAULT_LATCH_MASK))) | PWM_FAULT_LATCH_DISABLE_VALUE);
+			__builtin_write_PWMSFR(&FCLCON2, faultValue, &PWMKEY);
+			break;
+		case PWM_GENERATOR_3:
+			faultValue = ((FCLCON3 & (~(PWM_FAULT_LATCH_MASK))) | PWM_FAULT_LATCH_DISABLE_VALUE);
+			__builtin_write_PWMSFR(&FCLCON3, faultValue, &PWMKEY);
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -1392,7 +1424,7 @@ void PWM_SpecialEvent_CallBack(void);
     PWM_SetSpecialEventInterruptHandler(&PWM_SpecialEvent_CallBack);
     </code>
 */
-void PWM_SetSpecialEventInterruptHandler(void *handler);
+void PWM_SetSpecialEventInterruptHandler(void* handler);
 
 /**
   @Summary
@@ -1433,7 +1465,7 @@ void PWM_Generator1_CallBack(void);
     PWM_SetGenerator1InterruptHandler(&PWM_Generator1_CallBack);
     </code>
 */
-void PWM_SetGenerator1InterruptHandler(void *handler);
+void PWM_SetGenerator1InterruptHandler(void* handler);
 
 /**
   @Summary
@@ -1542,10 +1574,10 @@ void PWM_Generator3_Tasks(void);
  Remarks:
    None
  */
-typedef enum 
+typedef enum
 {
-    PWM_PRIMARY_SYNC_INOUT_POLARITY_HIGH,
-    PWM_PRIMARY_SYNC_INOUT_POLARITY_LOW
+	PWM_PRIMARY_SYNC_INOUT_POLARITY_HIGH,
+	PWM_PRIMARY_SYNC_INOUT_POLARITY_LOW
 } PWM_PRIMARY_SYNC_INOUT_POLARITY;
 
 /**
@@ -1572,7 +1604,7 @@ typedef enum
 */
 inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases. \nUse PWM_MasterPeriodSet instead."))) PWM_PrimaryMasterPeriodSet(uint16_t period)
 {
-    PTPER = period;
+	PTPER = period;
 }
 
 /**
@@ -1599,21 +1631,22 @@ inline static void __attribute__((deprecated("\nThis will be removed in future M
     genNum = PWM_GENERATOR_1;
     PWM_PeriodCenterAlignedModeSet(genNum, period);
     </code>
-*/  
-inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases. \nUse PWM_PeriodSet instead."))) PWM_PeriodCenterAlignedModeSet(PWM_GENERATOR genNum,uint16_t period)
+*/
+inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases. \nUse PWM_PeriodSet instead."))) PWM_PeriodCenterAlignedModeSet(PWM_GENERATOR genNum, uint16_t period)
 {
-    switch(genNum) { 
-        case PWM_GENERATOR_1:
-                PHASE1 = period;                
-                break;       
-        case PWM_GENERATOR_2:
-                PHASE2 = period;                
-                break;       
-        case PWM_GENERATOR_3:
-                PHASE3 = period;                
-                break;       
-        default:break;  
-    }
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			PHASE1 = period;
+			break;
+		case PWM_GENERATOR_2:
+			PHASE2 = period;
+			break;
+		case PWM_GENERATOR_3:
+			PHASE3 = period;
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -1642,21 +1675,22 @@ inline static void __attribute__((deprecated("\nThis will be removed in future M
     genNum = PWM_GENERATOR_1;
     PWM_DeadTimeCenterAlignedModeSet(genNum, deadtime);
     </code>
-*/  
-inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases. \nUse PWM_DeadTimeHighSet instead."))) PWM_DeadTimeCenterAlignedModeSet(PWM_GENERATOR genNum,uint16_t deadtime)
+*/
+inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases. \nUse PWM_DeadTimeHighSet instead."))) PWM_DeadTimeCenterAlignedModeSet(PWM_GENERATOR genNum, uint16_t deadtime)
 {
-    switch(genNum) { 
-        case PWM_GENERATOR_1:
-                ALTDTR1 = deadtime;                
-                break;       
-        case PWM_GENERATOR_2:
-                ALTDTR2 = deadtime;                
-                break;       
-        case PWM_GENERATOR_3:
-                ALTDTR3 = deadtime;                
-                break;       
-        default:break;  
-    }
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			ALTDTR1 = deadtime;
+			break;
+		case PWM_GENERATOR_2:
+			ALTDTR2 = deadtime;
+			break;
+		case PWM_GENERATOR_3:
+			ALTDTR3 = deadtime;
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -1681,21 +1715,22 @@ inline static void __attribute__((deprecated("\nThis will be removed in future M
     genNum = PWM_GENERATOR_1;
     PWM_InterruptFlagClear(genNum);
     </code>
-*/ 
+*/
 inline static void __attribute__((deprecated)) PWM_InterruptFlagClear(PWM_GENERATOR genNum)
-{	
-    switch(genNum) { 
-        case PWM_GENERATOR_1:
-                IFS5bits.PWM1IF = false;                 
-                break;       
-        case PWM_GENERATOR_2:
-                IFS5bits.PWM2IF = false;                 
-                break;       
-        case PWM_GENERATOR_3:
-                IFS6bits.PWM3IF = false;                 
-                break;       
-        default:break;    
-    }
+{
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			IFS5bits.PWM1IF = false;
+			break;
+		case PWM_GENERATOR_2:
+			IFS5bits.PWM2IF = false;
+			break;
+		case PWM_GENERATOR_3:
+			IFS6bits.PWM3IF = false;
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -1718,7 +1753,7 @@ inline static void __attribute__((deprecated)) PWM_InterruptFlagClear(PWM_GENERA
 */
 inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases. \nUse PWM_Enable instead."))) PWM_ModuleEnable(void)
 {
-	PTCONbits.PTEN = true; 
+	PTCONbits.PTEN = true;
 }
 
 /**
@@ -1741,7 +1776,7 @@ inline static void __attribute__((deprecated("\nThis will be removed in future M
 */
 inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases. \nUse PWM_Disable instead."))) PWM_ModuleDisable(void)
 {
-	PTCONbits.PTEN = false; 
+	PTCONbits.PTEN = false;
 }
 
 /**
@@ -1770,21 +1805,22 @@ inline static void __attribute__((deprecated("\nThis will be removed in future M
     genNum = PWM_GENERATOR_1;
     PWM_TriggerDividerSet(genNum, trigDivValue);
     </code>
-*/  
-inline static void __attribute__((deprecated)) PWM_TriggerDividerSet(PWM_GENERATOR genNum,uint16_t trigDivValue)
+*/
+inline static void __attribute__((deprecated)) PWM_TriggerDividerSet(PWM_GENERATOR genNum, uint16_t trigDivValue)
 {
-    switch(genNum) { 
-        case PWM_GENERATOR_1: 
-                TRGCON1bits.TRGDIV = trigDivValue;               
-                break;       
-        case PWM_GENERATOR_2: 
-                TRGCON2bits.TRGDIV = trigDivValue;               
-                break;       
-        case PWM_GENERATOR_3: 
-                TRGCON3bits.TRGDIV = trigDivValue;               
-                break;       
-        default:break;  
-    }
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			TRGCON1bits.TRGDIV = trigDivValue;
+			break;
+		case PWM_GENERATOR_2:
+			TRGCON2bits.TRGDIV = trigDivValue;
+			break;
+		case PWM_GENERATOR_3:
+			TRGCON3bits.TRGDIV = trigDivValue;
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -1813,21 +1849,22 @@ inline static void __attribute__((deprecated)) PWM_TriggerDividerSet(PWM_GENERAT
     genNum = PWM_GENERATOR_1;
     PWM_TriggerStartDelaySet(genNum, delayValue);
     </code>
-*/  
-inline static void __attribute__((deprecated)) PWM_TriggerStartDelaySet(PWM_GENERATOR genNum,uint16_t delayValue)
+*/
+inline static void __attribute__((deprecated)) PWM_TriggerStartDelaySet(PWM_GENERATOR genNum, uint16_t delayValue)
 {
-    switch(genNum) { 
-        case PWM_GENERATOR_1: 
-                TRGCON1bits.TRGSTRT = delayValue;               
-                break;       
-        case PWM_GENERATOR_2: 
-                TRGCON2bits.TRGSTRT = delayValue;               
-                break;       
-        case PWM_GENERATOR_3: 
-                TRGCON3bits.TRGSTRT = delayValue;               
-                break;       
-        default:break;  
-    }
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			TRGCON1bits.TRGSTRT = delayValue;
+			break;
+		case PWM_GENERATOR_2:
+			TRGCON2bits.TRGSTRT = delayValue;
+			break;
+		case PWM_GENERATOR_3:
+			TRGCON3bits.TRGSTRT = delayValue;
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -1851,10 +1888,10 @@ inline static void __attribute__((deprecated)) PWM_TriggerStartDelaySet(PWM_GENE
 
     PWM_SpecialEventPrimaryPostscalerSet(postscaler);
     </code>
-*/  
+*/
 inline static void __attribute__((deprecated)) PWM_SpecialEventPrimaryPostscalerSet(uint16_t postscaler)
 {
-    PTCONbits.SEVTPS = postscaler;
+	PTCONbits.SEVTPS = postscaler;
 }
 
 /**
@@ -1874,10 +1911,10 @@ inline static void __attribute__((deprecated)) PWM_SpecialEventPrimaryPostscaler
     <code>
     PWM_PrimarySyncOutputEnable();
     </code>
-*/ 
+*/
 inline static void __attribute__((deprecated)) PWM_PrimarySyncOutputEnable(void)
 {
-    PTCONbits.SYNCOEN = true; 
+	PTCONbits.SYNCOEN = true;
 }
 
 /**
@@ -1897,10 +1934,10 @@ inline static void __attribute__((deprecated)) PWM_PrimarySyncOutputEnable(void)
     <code>
     PWM_PrimarySyncOutputDisable();
     </code>
-*/  
+*/
 inline static void __attribute__((deprecated)) PWM_PrimarySyncOutputDisable(void)
 {
-    PTCONbits.SYNCOEN = false; 
+	PTCONbits.SYNCOEN = false;
 }
 
 /**
@@ -1924,7 +1961,7 @@ inline static void __attribute__((deprecated)) PWM_PrimarySyncOutputDisable(void
 */
 inline static void __attribute__((deprecated)) PWM_PrimarySyncInputOutputPolaritySet(PWM_PRIMARY_SYNC_INOUT_POLARITY polarity)
 {
-    PTCONbits.SYNCPOL = polarity;
+	PTCONbits.SYNCPOL = polarity;
 }
 
 /**
@@ -1949,24 +1986,25 @@ inline static void __attribute__((deprecated)) PWM_PrimarySyncInputOutputPolarit
     genNum = PWM_GENERATOR_1;
     PWM_FaultInterruptStatusClear(genNum);
     </code>
-*/ 
+*/
 inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases. \nUse PWM_GeneratorEventStatusClear instead."))) PWM_FaultInterruptStatusClear(PWM_GENERATOR genNum)
 {
-    switch(genNum) { 
-        case PWM_GENERATOR_1:
-                PWMCON1bits.FLTIEN = false;
-                PWMCON1bits.FLTIEN = true;                
-                break;       
-        case PWM_GENERATOR_2:
-                PWMCON2bits.FLTIEN = false;
-                PWMCON2bits.FLTIEN = true;                
-                break;       
-        case PWM_GENERATOR_3:
-                PWMCON3bits.FLTIEN = false;
-                PWMCON3bits.FLTIEN = true;                
-                break;       
-        default:break;    
-    }
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			PWMCON1bits.FLTIEN = false;
+			PWMCON1bits.FLTIEN = true;
+			break;
+		case PWM_GENERATOR_2:
+			PWMCON2bits.FLTIEN = false;
+			PWMCON2bits.FLTIEN = true;
+			break;
+		case PWM_GENERATOR_3:
+			PWMCON3bits.FLTIEN = false;
+			PWMCON3bits.FLTIEN = true;
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -1992,23 +2030,24 @@ inline static void __attribute__((deprecated("\nThis will be removed in future M
     genNum = PWM_GENERATOR_1;
     status = PWM_FaultInterruptStatusGet(genNum);
     </code>
-*/ 
+*/
 inline static bool __attribute__((deprecated("\nThis will be removed in future MCC releases. \nUse PWM_GeneratorEventStatusGet instead."))) PWM_FaultInterruptStatusGet(PWM_GENERATOR genNum)
 {
-    bool status = false;
-    switch(genNum) { 
-        case PWM_GENERATOR_1:
-                status = PWMCON1bits.FLTSTAT;                
-                break;       
-        case PWM_GENERATOR_2:
-                status = PWMCON2bits.FLTSTAT;                
-                break;       
-        case PWM_GENERATOR_3:
-                status = PWMCON3bits.FLTSTAT;                
-                break;       
-        default:break;    
-    }
-    return status;
+	bool status = false;
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			status = PWMCON1bits.FLTSTAT;
+			break;
+		case PWM_GENERATOR_2:
+			status = PWMCON2bits.FLTSTAT;
+			break;
+		case PWM_GENERATOR_3:
+			status = PWMCON3bits.FLTSTAT;
+			break;
+		default:
+			break;
+	}
+	return status;
 }
 
 /**
@@ -2033,21 +2072,22 @@ inline static bool __attribute__((deprecated("\nThis will be removed in future M
     genNum = PWM_GENERATOR_1;
     PWM_FaultInterruptEnable(genNum);
     </code>
-*/  
+*/
 inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases. \nUse PWM_GeneratorInterruptEnable instead."))) PWM_FaultInterruptEnable(PWM_GENERATOR genNum)
-{	
-    switch(genNum) { 
-        case PWM_GENERATOR_1: 
-                PWMCON1bits.FLTIEN = true;               
-                break;       
-        case PWM_GENERATOR_2: 
-                PWMCON2bits.FLTIEN = true;               
-                break;       
-        case PWM_GENERATOR_3: 
-                PWMCON3bits.FLTIEN = true;               
-                break;       
-        default:break;  
-    } 
+{
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			PWMCON1bits.FLTIEN = true;
+			break;
+		case PWM_GENERATOR_2:
+			PWMCON2bits.FLTIEN = true;
+			break;
+		case PWM_GENERATOR_3:
+			PWMCON3bits.FLTIEN = true;
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -2072,21 +2112,22 @@ inline static void __attribute__((deprecated("\nThis will be removed in future M
     genNum = PWM_GENERATOR_1;
     PWM_FaultInterruptDisable(genNum);
     </code>
-*/  
+*/
 inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases. \nUse PWM_GeneratorInterruptDisable instead."))) PWM_FaultInterruptDisable(PWM_GENERATOR genNum)
-{	
-    switch(genNum) { 
-        case PWM_GENERATOR_1: 
-                PWMCON1bits.FLTIEN = false;               
-                break;       
-        case PWM_GENERATOR_2: 
-                PWMCON2bits.FLTIEN = false;               
-                break;       
-        case PWM_GENERATOR_3: 
-                PWMCON3bits.FLTIEN = false;               
-                break;       
-        default:break;  
-    }
+{
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			PWMCON1bits.FLTIEN = false;
+			break;
+		case PWM_GENERATOR_2:
+			PWMCON2bits.FLTIEN = false;
+			break;
+		case PWM_GENERATOR_3:
+			PWMCON3bits.FLTIEN = false;
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -2111,24 +2152,25 @@ inline static void __attribute__((deprecated("\nThis will be removed in future M
     genNum = PWM_GENERATOR_1;
     PWM_CurrentLimitInterruptStatusClear(genNum);
     </code>
-*/ 
+*/
 inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases. \nUse PWM_GeneratorEventStatusClear instead."))) PWM_CurrentLimitInterruptStatusClear(PWM_GENERATOR genNum)
 {
-    switch(genNum) { 
-        case PWM_GENERATOR_1:
-                PWMCON1bits.CLIEN = false;
-                PWMCON1bits.CLIEN = true;                
-                break;       
-        case PWM_GENERATOR_2:
-                PWMCON2bits.CLIEN = false;
-                PWMCON2bits.CLIEN = true;                
-                break;       
-        case PWM_GENERATOR_3:
-                PWMCON3bits.CLIEN = false;
-                PWMCON3bits.CLIEN = true;                
-                break;       
-        default:break;    
-    }
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			PWMCON1bits.CLIEN = false;
+			PWMCON1bits.CLIEN = true;
+			break;
+		case PWM_GENERATOR_2:
+			PWMCON2bits.CLIEN = false;
+			PWMCON2bits.CLIEN = true;
+			break;
+		case PWM_GENERATOR_3:
+			PWMCON3bits.CLIEN = false;
+			PWMCON3bits.CLIEN = true;
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -2154,23 +2196,24 @@ inline static void __attribute__((deprecated("\nThis will be removed in future M
     genNum = PWM_GENERATOR_1;
     status = PWM_CurrentLimitInterruptStatusGet(genNum);
     </code>
-*/  
+*/
 inline static bool __attribute__((deprecated("\nThis will be removed in future MCC releases. \nUse PWM_GeneratorEventStatusGet instead."))) PWM_CurrentLimitInterruptStatusGet(PWM_GENERATOR genNum)
-{	
-    bool status = false;
-    switch(genNum) { 
-        case PWM_GENERATOR_1:
-                status = PWMCON1bits.CLSTAT;                
-                break;       
-        case PWM_GENERATOR_2:
-                status = PWMCON2bits.CLSTAT;                
-                break;       
-        case PWM_GENERATOR_3:
-                status = PWMCON3bits.CLSTAT;                
-                break;       
-        default:break;   
-    }
-    return status;
+{
+	bool status = false;
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			status = PWMCON1bits.CLSTAT;
+			break;
+		case PWM_GENERATOR_2:
+			status = PWMCON2bits.CLSTAT;
+			break;
+		case PWM_GENERATOR_3:
+			status = PWMCON3bits.CLSTAT;
+			break;
+		default:
+			break;
+	}
+	return status;
 }
 
 /**
@@ -2195,21 +2238,22 @@ inline static bool __attribute__((deprecated("\nThis will be removed in future M
     genNum = PWM_GENERATOR_1;
     PWM_CurrentLimitInterruptEnable(genNum);
     </code>
-*/  
+*/
 inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases. \nUse PWM_GeneratorInterruptEnable instead."))) PWM_CurrentLimitInterruptEnable(PWM_GENERATOR genNum)
-{	
-    switch(genNum) { 
-        case PWM_GENERATOR_1: 
-                PWMCON1bits.CLIEN = true;               
-                break;       
-        case PWM_GENERATOR_2: 
-                PWMCON2bits.CLIEN = true;               
-                break;       
-        case PWM_GENERATOR_3: 
-                PWMCON3bits.CLIEN = true;               
-                break;       
-        default:break;  
-    }
+{
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			PWMCON1bits.CLIEN = true;
+			break;
+		case PWM_GENERATOR_2:
+			PWMCON2bits.CLIEN = true;
+			break;
+		case PWM_GENERATOR_3:
+			PWMCON3bits.CLIEN = true;
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -2234,21 +2278,22 @@ inline static void __attribute__((deprecated("\nThis will be removed in future M
     genNum = PWM_GENERATOR_1;
     PWM_CurrentLimitInterruptDisable(genNum);
     </code>
-*/  
+*/
 inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases. \nUse PWM_GeneratorInterruptDisable instead."))) PWM_CurrentLimitInterruptDisable(PWM_GENERATOR genNum)
-{	
-     switch(genNum) { 
-        case PWM_GENERATOR_1: 
-                PWMCON1bits.CLIEN = false;               
-                break;       
-        case PWM_GENERATOR_2: 
-                PWMCON2bits.CLIEN = false;               
-                break;       
-        case PWM_GENERATOR_3: 
-                PWMCON3bits.CLIEN = false;               
-                break;       
-        default:break;  
-    }
+{
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			PWMCON1bits.CLIEN = false;
+			break;
+		case PWM_GENERATOR_2:
+			PWMCON2bits.CLIEN = false;
+			break;
+		case PWM_GENERATOR_3:
+			PWMCON3bits.CLIEN = false;
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -2273,24 +2318,25 @@ inline static void __attribute__((deprecated("\nThis will be removed in future M
     genNum = PWM_GENERATOR_1;
     PWM_TriggerInterruptStatusClear(genNum);
     </code>
-*/ 
+*/
 inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases. \nUse PWM_GeneratorEventStatusClear instead."))) PWM_TriggerInterruptStatusClear(PWM_GENERATOR genNum)
 {
-    switch(genNum) { 
-        case PWM_GENERATOR_1:
-                PWMCON1bits.TRGIEN = false;
-                PWMCON1bits.TRGIEN = true;                
-                break;       
-        case PWM_GENERATOR_2:
-                PWMCON2bits.TRGIEN = false;
-                PWMCON2bits.TRGIEN = true;                
-                break;       
-        case PWM_GENERATOR_3:
-                PWMCON3bits.TRGIEN = false;
-                PWMCON3bits.TRGIEN = true;                
-                break;       
-        default:break;    
-    }
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			PWMCON1bits.TRGIEN = false;
+			PWMCON1bits.TRGIEN = true;
+			break;
+		case PWM_GENERATOR_2:
+			PWMCON2bits.TRGIEN = false;
+			PWMCON2bits.TRGIEN = true;
+			break;
+		case PWM_GENERATOR_3:
+			PWMCON3bits.TRGIEN = false;
+			PWMCON3bits.TRGIEN = true;
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -2316,23 +2362,24 @@ inline static void __attribute__((deprecated("\nThis will be removed in future M
     genNum = PWM_GENERATOR_1;
     status = PWM_TriggerInterruptStatusGet(genNum);
     </code>
-*/  
+*/
 inline static bool __attribute__((deprecated("\nThis will be removed in future MCC releases. \nUse PWM_GeneratorEventStatusGet instead."))) PWM_TriggerInterruptStatusGet(PWM_GENERATOR genNum)
 {
-    bool status = false;
-    switch(genNum) { 
-        case PWM_GENERATOR_1:
-                status = PWMCON1bits.TRGSTAT;                
-                break;       
-        case PWM_GENERATOR_2:
-                status = PWMCON2bits.TRGSTAT;                
-                break;       
-        case PWM_GENERATOR_3:
-                status = PWMCON3bits.TRGSTAT;                
-                break;       
-        default:break;  
-    }
-    return status;
+	bool status = false;
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			status = PWMCON1bits.TRGSTAT;
+			break;
+		case PWM_GENERATOR_2:
+			status = PWMCON2bits.TRGSTAT;
+			break;
+		case PWM_GENERATOR_3:
+			status = PWMCON3bits.TRGSTAT;
+			break;
+		default:
+			break;
+	}
+	return status;
 }
 
 /**
@@ -2357,21 +2404,22 @@ inline static bool __attribute__((deprecated("\nThis will be removed in future M
     genNum = PWM_GENERATOR_1;
     PWM_TriggerInterruptEnable(genNum);
     </code>
-*/  
+*/
 inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases. \nUse PWM_GeneratorInterruptEnable instead."))) PWM_TriggerInterruptEnable(PWM_GENERATOR genNum)
-{	
-     switch(genNum) { 
-        case PWM_GENERATOR_1: 
-                PWMCON1bits.TRGIEN = true;               
-                break;       
-        case PWM_GENERATOR_2: 
-                PWMCON2bits.TRGIEN = true;               
-                break;       
-        case PWM_GENERATOR_3: 
-                PWMCON3bits.TRGIEN = true;               
-                break;       
-        default:break;  
-    }
+{
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			PWMCON1bits.TRGIEN = true;
+			break;
+		case PWM_GENERATOR_2:
+			PWMCON2bits.TRGIEN = true;
+			break;
+		case PWM_GENERATOR_3:
+			PWMCON3bits.TRGIEN = true;
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -2395,31 +2443,31 @@ inline static void __attribute__((deprecated("\nThis will be removed in future M
     genNum = PWM_GENERATOR_1;
     PWM_TriggerInterruptDisable(genNum);
     </code>
-*/  
+*/
 inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases. \nUse PWM_GeneratorInterruptDisable instead."))) PWM_TriggerInterruptDisable(PWM_GENERATOR genNum)
-{	
-     switch(genNum) { 
-        case PWM_GENERATOR_1: 
-                PWMCON1bits.TRGIEN = false;               
-                break;       
-        case PWM_GENERATOR_2: 
-                PWMCON2bits.TRGIEN = false;               
-                break;       
-        case PWM_GENERATOR_3: 
-                PWMCON3bits.TRGIEN = false;               
-                break;       
-        default:break;  
-    }
+{
+	switch (genNum) {
+		case PWM_GENERATOR_1:
+			PWMCON1bits.TRGIEN = false;
+			break;
+		case PWM_GENERATOR_2:
+			PWMCON2bits.TRGIEN = false;
+			break;
+		case PWM_GENERATOR_3:
+			PWMCON3bits.TRGIEN = false;
+			break;
+		default:
+			break;
+	}
 }
 
-#ifdef __cplusplus  // Provide C++ Compatibility
-
-    }
+#ifdef __cplusplus // Provide C++ Compatibility
+}
 
 #endif
 
 #endif //_PWM_H
-    
+
 /**
  End of File
 */

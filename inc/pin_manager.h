@@ -77,7 +77,7 @@
     </code>
 
 */
-#define LED_ORG_SetHigh()          (_LATB1 = 1)
+#define LED_ORG_SetHigh() (_LATB1 = 1)
 /**
   @Summary
     Sets the GPIO pin, RB1, low using LATB1.
@@ -101,7 +101,7 @@
     </code>
 
 */
-#define LED_ORG_SetLow()           (_LATB1 = 0)
+#define LED_ORG_SetLow() (_LATB1 = 0)
 /**
   @Summary
     Toggles the GPIO pin, RB1, using LATB1.
@@ -125,7 +125,7 @@
     </code>
 
 */
-#define LED_ORG_Toggle()           (_LATB1 ^= 1)
+#define LED_ORG_Toggle() (_LATB1 ^= 1)
 /**
   @Summary
     Reads the value of the GPIO pin, RB1.
@@ -151,7 +151,7 @@
     </code>
 
 */
-#define LED_ORG_GetValue()         _RB1
+#define LED_ORG_GetValue() _RB1
 /**
   @Summary
     Configures the GPIO pin, RB1, as an input.
@@ -175,7 +175,7 @@
     </code>
 
 */
-#define LED_ORG_SetDigitalInput()  (_TRISB1 = 1)
+#define LED_ORG_SetDigitalInput() (_TRISB1 = 1)
 /**
   @Summary
     Configures the GPIO pin, RB1, as an output.
@@ -223,7 +223,7 @@
     </code>
 
 */
-#define PWM1H_SetHigh()          (_LATB10 = 1)
+#define PWM1H_SetHigh() (_LATB10 = 1)
 /**
   @Summary
     Sets the GPIO pin, RB10, low using LATB10.
@@ -247,7 +247,7 @@
     </code>
 
 */
-#define PWM1H_SetLow()           (_LATB10 = 0)
+#define PWM1H_SetLow() (_LATB10 = 0)
 /**
   @Summary
     Toggles the GPIO pin, RB10, using LATB10.
@@ -271,7 +271,7 @@
     </code>
 
 */
-#define PWM1H_Toggle()           (_LATB10 ^= 1)
+#define PWM1H_Toggle() (_LATB10 ^= 1)
 /**
   @Summary
     Reads the value of the GPIO pin, RB10.
@@ -297,7 +297,7 @@
     </code>
 
 */
-#define PWM1H_GetValue()         _RB10
+#define PWM1H_GetValue() _RB10
 /**
   @Summary
     Configures the GPIO pin, RB10, as an input.
@@ -321,7 +321,7 @@
     </code>
 
 */
-#define PWM1H_SetDigitalInput()  (_TRISB10 = 1)
+#define PWM1H_SetDigitalInput() (_TRISB10 = 1)
 /**
   @Summary
     Configures the GPIO pin, RB10, as an output.
@@ -369,7 +369,7 @@
     </code>
 
 */
-#define PWM1L_SetHigh()          (_LATB11 = 1)
+#define PWM1L_SetHigh() (_LATB11 = 1)
 /**
   @Summary
     Sets the GPIO pin, RB11, low using LATB11.
@@ -393,7 +393,7 @@
     </code>
 
 */
-#define PWM1L_SetLow()           (_LATB11 = 0)
+#define PWM1L_SetLow() (_LATB11 = 0)
 /**
   @Summary
     Toggles the GPIO pin, RB11, using LATB11.
@@ -417,7 +417,7 @@
     </code>
 
 */
-#define PWM1L_Toggle()           (_LATB11 ^= 1)
+#define PWM1L_Toggle() (_LATB11 ^= 1)
 /**
   @Summary
     Reads the value of the GPIO pin, RB11.
@@ -443,7 +443,7 @@
     </code>
 
 */
-#define PWM1L_GetValue()         _RB11
+#define PWM1L_GetValue() _RB11
 /**
   @Summary
     Configures the GPIO pin, RB11, as an input.
@@ -467,7 +467,7 @@
     </code>
 
 */
-#define PWM1L_SetDigitalInput()  (_TRISB11 = 1)
+#define PWM1L_SetDigitalInput() (_TRISB11 = 1)
 /**
   @Summary
     Configures the GPIO pin, RB11, as an output.
@@ -515,7 +515,7 @@
     </code>
 
 */
-#define PWM2H_SetHigh()          (_LATB12 = 1)
+#define PWM2H_SetHigh() (_LATB12 = 1)
 /**
   @Summary
     Sets the GPIO pin, RB12, low using LATB12.
@@ -539,7 +539,7 @@
     </code>
 
 */
-#define PWM2H_SetLow()           (_LATB12 = 0)
+#define PWM2H_SetLow() (_LATB12 = 0)
 /**
   @Summary
     Toggles the GPIO pin, RB12, using LATB12.
@@ -563,7 +563,7 @@
     </code>
 
 */
-#define PWM2H_Toggle()           (_LATB12 ^= 1)
+#define PWM2H_Toggle() (_LATB12 ^= 1)
 /**
   @Summary
     Reads the value of the GPIO pin, RB12.
@@ -589,7 +589,7 @@
     </code>
 
 */
-#define PWM2H_GetValue()         _RB12
+#define PWM2H_GetValue() _RB12
 /**
   @Summary
     Configures the GPIO pin, RB12, as an input.
@@ -613,7 +613,7 @@
     </code>
 
 */
-#define PWM2H_SetDigitalInput()  (_TRISB12 = 1)
+#define PWM2H_SetDigitalInput() (_TRISB12 = 1)
 /**
   @Summary
     Configures the GPIO pin, RB12, as an output.
@@ -661,7 +661,7 @@
     </code>
 
 */
-#define PWM2L_SetHigh()          (_LATB13 = 1)
+#define PWM2L_SetHigh() (_LATB13 = 1)
 /**
   @Summary
     Sets the GPIO pin, RB13, low using LATB13.
@@ -685,7 +685,7 @@
     </code>
 
 */
-#define PWM2L_SetLow()           (_LATB13 = 0)
+#define PWM2L_SetLow() (_LATB13 = 0)
 /**
   @Summary
     Toggles the GPIO pin, RB13, using LATB13.
@@ -709,7 +709,7 @@
     </code>
 
 */
-#define PWM2L_Toggle()           (_LATB13 ^= 1)
+#define PWM2L_Toggle() (_LATB13 ^= 1)
 /**
   @Summary
     Reads the value of the GPIO pin, RB13.
@@ -735,7 +735,7 @@
     </code>
 
 */
-#define PWM2L_GetValue()         _RB13
+#define PWM2L_GetValue() _RB13
 /**
   @Summary
     Configures the GPIO pin, RB13, as an input.
@@ -759,7 +759,7 @@
     </code>
 
 */
-#define PWM2L_SetDigitalInput()  (_TRISB13 = 1)
+#define PWM2L_SetDigitalInput() (_TRISB13 = 1)
 /**
   @Summary
     Configures the GPIO pin, RB13, as an output.
@@ -807,7 +807,7 @@
     </code>
 
 */
-#define PWM3H_SetHigh()          (_LATB14 = 1)
+#define PWM3H_SetHigh() (_LATB14 = 1)
 /**
   @Summary
     Sets the GPIO pin, RB14, low using LATB14.
@@ -831,7 +831,7 @@
     </code>
 
 */
-#define PWM3H_SetLow()           (_LATB14 = 0)
+#define PWM3H_SetLow() (_LATB14 = 0)
 /**
   @Summary
     Toggles the GPIO pin, RB14, using LATB14.
@@ -855,7 +855,7 @@
     </code>
 
 */
-#define PWM3H_Toggle()           (_LATB14 ^= 1)
+#define PWM3H_Toggle() (_LATB14 ^= 1)
 /**
   @Summary
     Reads the value of the GPIO pin, RB14.
@@ -881,7 +881,7 @@
     </code>
 
 */
-#define PWM3H_GetValue()         _RB14
+#define PWM3H_GetValue() _RB14
 /**
   @Summary
     Configures the GPIO pin, RB14, as an input.
@@ -905,7 +905,7 @@
     </code>
 
 */
-#define PWM3H_SetDigitalInput()  (_TRISB14 = 1)
+#define PWM3H_SetDigitalInput() (_TRISB14 = 1)
 /**
   @Summary
     Configures the GPIO pin, RB14, as an output.
@@ -953,7 +953,7 @@
     </code>
 
 */
-#define PWM3L_SetHigh()          (_LATB15 = 1)
+#define PWM3L_SetHigh() (_LATB15 = 1)
 /**
   @Summary
     Sets the GPIO pin, RB15, low using LATB15.
@@ -977,7 +977,7 @@
     </code>
 
 */
-#define PWM3L_SetLow()           (_LATB15 = 0)
+#define PWM3L_SetLow() (_LATB15 = 0)
 /**
   @Summary
     Toggles the GPIO pin, RB15, using LATB15.
@@ -1001,7 +1001,7 @@
     </code>
 
 */
-#define PWM3L_Toggle()           (_LATB15 ^= 1)
+#define PWM3L_Toggle() (_LATB15 ^= 1)
 /**
   @Summary
     Reads the value of the GPIO pin, RB15.
@@ -1027,7 +1027,7 @@
     </code>
 
 */
-#define PWM3L_GetValue()         _RB15
+#define PWM3L_GetValue() _RB15
 /**
   @Summary
     Configures the GPIO pin, RB15, as an input.
@@ -1051,7 +1051,7 @@
     </code>
 
 */
-#define PWM3L_SetDigitalInput()  (_TRISB15 = 1)
+#define PWM3L_SetDigitalInput() (_TRISB15 = 1)
 /**
   @Summary
     Configures the GPIO pin, RB15, as an output.
@@ -1081,21 +1081,21 @@
     Section: Board pins added for the MCLV code port (names from the KiCad schematic)
 */
 // RB4: LED_RED (D2)
-#define LED_RED_SetHigh()          (_LATB4 = 1)
-#define LED_RED_SetLow()           (_LATB4 = 0)
-#define LED_RED_Toggle()           (_LATB4 ^= 1)
-#define LED_RED_GetValue()         _RB4
-#define LED_RED_SetDigitalInput()  (_TRISB4 = 1)
+#define LED_RED_SetHigh() (_LATB4 = 1)
+#define LED_RED_SetLow() (_LATB4 = 0)
+#define LED_RED_Toggle() (_LATB4 ^= 1)
+#define LED_RED_GetValue() _RB4
+#define LED_RED_SetDigitalInput() (_TRISB4 = 1)
 #define LED_RED_SetDigitalOutput() (_TRISB4 = 0)
 // RB7: HALLA (J2.5)
-#define HALL_A_GetValue()          _RB7
-#define HALL_A_SetDigitalInput()   (_TRISB7 = 1)
+#define HALL_A_GetValue() _RB7
+#define HALL_A_SetDigitalInput() (_TRISB7 = 1)
 // RC8: HALLB (J2.4)
-#define HALL_B_GetValue()          _RC8
-#define HALL_B_SetDigitalInput()   (_TRISC8 = 1)
+#define HALL_B_GetValue() _RC8
+#define HALL_B_SetDigitalInput() (_TRISC8 = 1)
 // RB8: HALLC (J2.3)
-#define HALL_C_GetValue()          _RB8
-#define HALL_C_SetDigitalInput()   (_TRISB8 = 1)
+#define HALL_C_GetValue() _RB8
+#define HALL_C_SetDigitalInput() (_TRISB8 = 1)
 
 /**
     Section: Function Prototypes
@@ -1129,7 +1129,7 @@
     </code>
 
 */
-void PIN_MANAGER_Initialize (void);
+void PIN_MANAGER_Initialize(void);
 
 
 

@@ -63,13 +63,13 @@ static uint16_t TRAPS_error_code = -1;
  */
 void __attribute__((weak)) TRAPS_halt_on_error(uint16_t code)
 {
-    TRAPS_error_code = code;
-#ifdef __DEBUG    
-    __builtin_software_breakpoint();
-    /* If we are in debug mode, cause a software breakpoint in the debugger */
+	TRAPS_error_code = code;
+#ifdef __DEBUG
+	__builtin_software_breakpoint();
+	/* If we are in debug mode, cause a software breakpoint in the debugger */
 #endif
-    while(1);
-    
+	while (1)
+		;
 }
 
 /**
@@ -78,93 +78,88 @@ void __attribute__((weak)) TRAPS_halt_on_error(uint16_t code)
  */
 inline static void use_failsafe_stack(void)
 {
-    static uint8_t failsafe_stack[32];
-    asm volatile (
-        "   mov    %[pstack], W15\n"
-        :
-        : [pstack]"r"(failsafe_stack)
-    );
-/* Controls where the stack pointer limit is, relative to the end of the
+	static uint8_t failsafe_stack[32];
+	asm volatile(
+	    "   mov    %[pstack], W15\n"
+	    :
+	    : [pstack] "r"(failsafe_stack));
+	/* Controls where the stack pointer limit is, relative to the end of the
  * failsafe stack
- */    
-    SPLIM = (uint16_t)(((uint8_t *)failsafe_stack) + sizeof(failsafe_stack) 
-            - FAILSAFE_STACK_GUARDSIZE);
+ */
+	SPLIM = (uint16_t)(((uint8_t*)failsafe_stack) + sizeof(failsafe_stack) - FAILSAFE_STACK_GUARDSIZE);
 }
 
 
 /** Oscillator Fail Trap vector**/
 void ERROR_HANDLER _OscillatorFail(void)
 {
-    INTCON1bits.OSCFAIL = 0;  //Clear the trap flag
-    TRAPS_halt_on_error(TRAPS_OSC_FAIL);
+	INTCON1bits.OSCFAIL = 0; //Clear the trap flag
+	TRAPS_halt_on_error(TRAPS_OSC_FAIL);
 }
 /** Stack Error Trap Vector**/
 void ERROR_HANDLER _StackError(void)
 {
-    /* We use a failsafe stack: the presence of a stack-pointer error
+	/* We use a failsafe stack: the presence of a stack-pointer error
      * means that we cannot trust the stack to operate correctly unless
      * we set the stack pointer to a safe place.
      */
-    use_failsafe_stack(); 
-    INTCON1bits.STKERR = 0;  //Clear the trap flag
-    TRAPS_halt_on_error(TRAPS_STACK_ERR);
+	use_failsafe_stack();
+	INTCON1bits.STKERR = 0; //Clear the trap flag
+	TRAPS_halt_on_error(TRAPS_STACK_ERR);
 }
 /** Address error Trap vector**/
 void ERROR_HANDLER _AddressError(void)
 {
-    INTCON1bits.ADDRERR = 0;  //Clear the trap flag
-    TRAPS_halt_on_error(TRAPS_ADDRESS_ERR);
+	INTCON1bits.ADDRERR = 0; //Clear the trap flag
+	TRAPS_halt_on_error(TRAPS_ADDRESS_ERR);
 }
 /** Math Error Trap vector**/
 void ERROR_HANDLER _MathError(void)
 {
-    INTCON1bits.MATHERR = 0;  //Clear the trap flag
-    TRAPS_halt_on_error(TRAPS_MATH_ERR);
+	INTCON1bits.MATHERR = 0; //Clear the trap flag
+	TRAPS_halt_on_error(TRAPS_MATH_ERR);
 }
 /** DMAC Error Trap vector**/
 void ERROR_HANDLER _DMACError(void)
 {
-    INTCON1bits.DMACERR = 0;  //Clear the trap flag
-    TRAPS_halt_on_error(TRAPS_DMAC_ERR);
+	INTCON1bits.DMACERR = 0; //Clear the trap flag
+	TRAPS_halt_on_error(TRAPS_DMAC_ERR);
 }
 /** Generic Hard Trap vector**/
 void ERROR_HANDLER _HardTrapError(void)
 {
-    INTCON4bits.SGHT = 0;  //Clear the trap flag
-    TRAPS_halt_on_error(TRAPS_HARD_ERR);
+	INTCON4bits.SGHT = 0; //Clear the trap flag
+	TRAPS_halt_on_error(TRAPS_HARD_ERR);
 }
 /** Generic Soft Trap vector**/
 void ERROR_HANDLER _SoftTrapError(void)
 {
-    if(INTCON3bits.NAE)
-    {
-      INTCON3bits.NAE = 0;  //Clear the trap flag
-      TRAPS_halt_on_error(TRAPS_NVM_ERR);
-    }
+	if (INTCON3bits.NAE) {
+		INTCON3bits.NAE = 0; //Clear the trap flag
+		TRAPS_halt_on_error(TRAPS_NVM_ERR);
+	}
 
 #ifdef _DMT
-    if(INTCON3bits.DMT)
-    {
-      INTCON3bits.DMT = 0;  //Clear the trap flag
-      TRAPS_halt_on_error(TRAPS_DMT_ERR);
-    }
+	if (INTCON3bits.DMT) {
+		INTCON3bits.DMT = 0; //Clear the trap flag
+		TRAPS_halt_on_error(TRAPS_DMT_ERR);
+	}
 
 #endif
 #ifdef _DAE
-    if(INTCON3bits.DAE)
-    {
-      INTCON3bits.DAE = 0;  //Clear the trap flag
-      TRAPS_halt_on_error(TRAPS_DAE_ERR);
-    }
+	if (INTCON3bits.DAE) {
+		INTCON3bits.DAE = 0; //Clear the trap flag
+		TRAPS_halt_on_error(TRAPS_DAE_ERR);
+	}
 
 #endif
-    if(INTCON3bits.DOOVR)
-    {
-      INTCON3bits.DOOVR = 0;  //Clear the trap flag
-      TRAPS_halt_on_error(TRAPS_DOOVR_ERR);
-    }
+	if (INTCON3bits.DOOVR) {
+		INTCON3bits.DOOVR = 0; //Clear the trap flag
+		TRAPS_halt_on_error(TRAPS_DOOVR_ERR);
+	}
 
-    while(1);
+	while (1)
+		;
 }
 
 

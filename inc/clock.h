@@ -43,7 +43,7 @@
 */
 
 #ifndef CLOCK_H
-#define	CLOCK_H
+#define CLOCK_H
 
 /**
   Section: Included Files
@@ -57,14 +57,14 @@
 #endif
 
 #ifndef _XTAL_FREQ
-#define _XTAL_FREQ  120000000UL
+#define _XTAL_FREQ 120000000UL
 #endif
 
-#define CLOCK_SystemFrequencyGet()        (120000000UL)
+#define CLOCK_SystemFrequencyGet() (120000000UL)
 
-#define CLOCK_PeripheralFrequencyGet()    (CLOCK_SystemFrequencyGet() / 2)
+#define CLOCK_PeripheralFrequencyGet() (CLOCK_SystemFrequencyGet() / 2)
 
-#define CLOCK_InstructionFrequencyGet()   (CLOCK_SystemFrequencyGet() / 2)
+#define CLOCK_InstructionFrequencyGet() (CLOCK_SystemFrequencyGet() / 2)
 /**
  * @Param
     none
@@ -79,7 +79,7 @@
 void CLOCK_Initialize(void);
 
 
-#endif	/* CLOCK_H */
-/**
+#endif /* CLOCK_H */
+       /**
  End of File
 */

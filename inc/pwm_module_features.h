@@ -51,12 +51,12 @@
 #ifndef PWM_MODULE_FEATURES
 #define PWM_MODULE_FEATURES
 
-#ifdef __cplusplus  // Provide C++ Compatibility
+#ifdef __cplusplus // Provide C++ Compatibility
 
-    extern "C" {
+extern "C" {
 
 #endif
-        
+
 /*******************************************************************************
 ********************************************************************************
 ******************************************************************************** 
@@ -97,8 +97,8 @@ application to another device which might have varied feature list.
   
  @Remarks:
    None
- */ 
-#define PWM_SPECIAL_EVENT_FEATURE_AVAILABLE  1
+ */
+#define PWM_SPECIAL_EVENT_FEATURE_AVAILABLE 1
 
 /*******************************************************************************
             Macros defined for features not supported in the device
@@ -114,9 +114,9 @@ application to another device which might have varied feature list.
  
  @Remarks:
    None
- */     
-#define PWM_GENERATOR_ENABLE_FEATURE_AVAILABLE   0       
-                
+ */
+#define PWM_GENERATOR_ENABLE_FEATURE_AVAILABLE 0
+
 /** PWM SOFTWARE UPDATE FEATURE
  
  @Summary 
@@ -128,8 +128,8 @@ application to another device which might have varied feature list.
  @Remarks:
    None
  */
-#define PWM_SOFTWARE_UPDATE_FEATURE_AVAILABLE    0   
-        
+#define PWM_SOFTWARE_UPDATE_FEATURE_AVAILABLE 0
+
 /** PWM FAULT LATCH SOFTWARE CLEAR FEATURE
  
  @Summary 
@@ -140,9 +140,9 @@ application to another device which might have varied feature list.
  
  @Remarks:
    None
- */       
-#define PWM_FAULT_LATCH_SOFTWARE_CLEAR_FEATURE_AVAILABLE 0            
-        
+ */
+#define PWM_FAULT_LATCH_SOFTWARE_CLEAR_FEATURE_AVAILABLE 0
+
 /** PWM MULTIPLE TRIGGER FEATURE
  
  @Summary 
@@ -153,12 +153,11 @@ application to another device which might have varied feature list.
   
  @Remarks:
    None
- */   
-#define PWM_MULTIPLE_TRIGGER_FEATURE_AVAILABLE   0
+ */
+#define PWM_MULTIPLE_TRIGGER_FEATURE_AVAILABLE 0
 
-#ifdef __cplusplus  // Provide C++ Compatibility
-
-    }
+#ifdef __cplusplus // Provide C++ Compatibility
+}
 
 #endif
 

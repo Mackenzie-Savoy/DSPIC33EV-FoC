@@ -51,12 +51,12 @@
 #ifndef ADC_MODULE_FEATURES
 #define ADC_MODULE_FEATURES
 
-#ifdef __cplusplus  // Provide C++ Compatibility
+#ifdef __cplusplus // Provide C++ Compatibility
 
-    extern "C" {
+extern "C" {
 
 #endif
-        
+
 /*******************************************************************************
 ********************************************************************************
 ******************************************************************************** 
@@ -98,8 +98,8 @@ application to another device which might have varied feature list.
   
  @Remarks:
    None
- */ 
-#define ADC_POWER_ENABLE_FEATURE_AVAILABLE  0
+ */
+#define ADC_POWER_ENABLE_FEATURE_AVAILABLE 0
 
 /** ADC CALIBRATION FEATURE
  
@@ -113,8 +113,8 @@ application to another device which might have varied feature list.
   
  @Remarks:
    None
- */ 
-#define ADC_CALIBRATION_FEATURE_AVAILABLE  0
+ */
+#define ADC_CALIBRATION_FEATURE_AVAILABLE 0
 
 /** ADC COMPARATOR FEATURE
  
@@ -126,8 +126,8 @@ application to another device which might have varied feature list.
   
  @Remarks:
    None
- */ 
-#define ADC_COMPARATOR_FEATURE_AVAILABLE   0
+ */
+#define ADC_COMPARATOR_FEATURE_AVAILABLE 0
 
 /** ADC INDIVIDUAL CHANNEL INTERRUPT FEATURE
  
@@ -139,12 +139,11 @@ application to another device which might have varied feature list.
   
  @Remarks:
    None
- */ 
-#define ADC_INDIVIDUAL_CHANNEL_INTERRUPT_FEATURE_AVAILABLE   0
+ */
+#define ADC_INDIVIDUAL_CHANNEL_INTERRUPT_FEATURE_AVAILABLE 0
 
-#ifdef __cplusplus  // Provide C++ Compatibility
-
-    }
+#ifdef __cplusplus // Provide C++ Compatibility
+}
 
 #endif
 

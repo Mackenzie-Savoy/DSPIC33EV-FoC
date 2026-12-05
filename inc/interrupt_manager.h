@@ -102,7 +102,7 @@ void INTERRUPT_Initialize(void);
 */
 inline static void INTERRUPT_GlobalEnable(void)
 {
-    __builtin_enable_interrupts();
+	__builtin_enable_interrupts();
 }
 
 /**
@@ -133,7 +133,7 @@ inline static void INTERRUPT_GlobalEnable(void)
 */
 inline static void INTERRUPT_GlobalDisable(void)
 {
-    __builtin_disable_interrupts();
+	__builtin_disable_interrupts();
 }
 
 /**
@@ -161,7 +161,7 @@ inline static void INTERRUPT_GlobalDisable(void)
 */
 inline static uint16_t INTERRUPT_VectorNumberGet(void)
 {
-    return _VECNUM; 
+	return _VECNUM;
 }
 
 #endif

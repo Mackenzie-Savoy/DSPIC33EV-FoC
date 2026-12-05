@@ -54,9 +54,9 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-#ifdef __cplusplus  // Provide C++ Compatibility
+#ifdef __cplusplus // Provide C++ Compatibility
 
-    extern "C" {
+extern "C" {
 
 #endif
 
@@ -88,11 +88,11 @@
  Remarks:
    None
  */
-typedef enum 
+typedef enum
 {
-    channel_CTMU_Temp,//Channel Name:CTMU Temp   Assigned to:Shared Channel
-    channel_CTMU,//Channel Name:CTMU   Assigned to:Shared Channel
-    channel_AN0,//Channel Name:AN0   Assigned to:Dedicated Channel2
+	channel_CTMU_Temp, //Channel Name:CTMU Temp   Assigned to:Shared Channel
+	channel_CTMU,      //Channel Name:CTMU   Assigned to:Shared Channel
+	channel_AN0,       //Channel Name:AN0   Assigned to:Dedicated Channel2
 } ADC1_CHANNEL;
 
 /**
@@ -134,7 +134,7 @@ typedef enum
         ADC1_Disable(); 
     </code>
 */
-void ADC1_Initialize (void);
+void ADC1_Initialize(void);
 
 /**
   @Summary
@@ -173,7 +173,7 @@ void ADC1_Initialize (void);
 */
 inline static void ADC1_Enable(void)
 {
-   AD1CON1bits.ADON = 1;
+	AD1CON1bits.ADON = 1;
 }
 
 /**
@@ -213,7 +213,7 @@ inline static void ADC1_Enable(void)
 */
 inline static void ADC1_Disable(void)
 {
-   AD1CON1bits.ADON = 0;
+	AD1CON1bits.ADON = 0;
 }
 
 /**
@@ -253,7 +253,7 @@ inline static void ADC1_Disable(void)
 */
 inline static void ADC1_SoftwareTriggerEnable(void)
 {
-   AD1CON1bits.SAMP = 1;
+	AD1CON1bits.SAMP = 1;
 }
 
 /**
@@ -293,7 +293,7 @@ inline static void ADC1_SoftwareTriggerEnable(void)
 */
 inline static void ADC1_SoftwareTriggerDisable(void)
 {
-   AD1CON1bits.SAMP = 0;
+	AD1CON1bits.SAMP = 0;
 }
 
 /**
@@ -331,19 +331,18 @@ inline static void ADC1_SoftwareTriggerDisable(void)
         ADC1_Disable(); 
     </code>
 */
-inline static void ADC1_ChannelSelect( ADC1_CHANNEL channel )
+inline static void ADC1_ChannelSelect(ADC1_CHANNEL channel)
 {
-    switch(channel)
-    {
-        case channel_CTMU_Temp:
-                AD1CHS0bits.CH0SA= 0x1E;
-                break;
-        case channel_CTMU:
-                AD1CHS0bits.CH0SA= 0x1F;
-                break;
-        default:
-                break;
-    }
+	switch (channel) {
+		case channel_CTMU_Temp:
+			AD1CHS0bits.CH0SA = 0x1E;
+			break;
+		case channel_CTMU:
+			AD1CHS0bits.CH0SA = 0x1F;
+			break;
+		default:
+			break;
+	}
 }
 
 /**
@@ -383,24 +382,23 @@ inline static void ADC1_ChannelSelect( ADC1_CHANNEL channel )
         ADC1_Disable(); 
     </code>
  */
-inline static uint16_t ADC1_ConversionResultGet( ADC1_CHANNEL channel )
+inline static uint16_t ADC1_ConversionResultGet(ADC1_CHANNEL channel)
 {
-    uint16_t result;
+	uint16_t result;
 
-    switch(channel)
-    {
-        case channel_CTMU_Temp:
-        case channel_CTMU:
-                result = ADC1BUF0;
-                break;
-        case channel_AN0:
-                result = ADC1BUF2;
-                break;
-        default:
-                break;
-    }
+	switch (channel) {
+		case channel_CTMU_Temp:
+		case channel_CTMU:
+			result = ADC1BUF0;
+			break;
+		case channel_AN0:
+			result = ADC1BUF2;
+			break;
+		default:
+			break;
+	}
 
-    return result;
+	return result;
 }
 
 /**
@@ -442,11 +440,11 @@ inline static uint16_t ADC1_ConversionResultGet( ADC1_CHANNEL channel )
  */
 inline static bool ADC1_IsConversionComplete(ADC1_CHANNEL channel)
 {
-    bool status;
+	bool status;
 
-    status = AD1CON1bits.DONE;
+	status = AD1CON1bits.DONE;
 
-    return status;
+	return status;
 }
 
 /**
@@ -472,7 +470,7 @@ inline static bool ADC1_IsConversionComplete(ADC1_CHANNEL channel)
 */
 inline static void ADC1_InterruptEnable(void)
 {
-    IEC0bits.AD1IE = 1;
+	IEC0bits.AD1IE = 1;
 }
 
 /**
@@ -498,7 +496,7 @@ inline static void ADC1_InterruptEnable(void)
 */
 inline static void ADC1_InterruptDisable(void)
 {
-    IEC0bits.AD1IE = 0;
+	IEC0bits.AD1IE = 0;
 }
 
 /**
@@ -524,7 +522,7 @@ inline static void ADC1_InterruptDisable(void)
 */
 inline static void ADC1_InterruptFlagClear(void)
 {
-    IFS0bits.AD1IF = 0;
+	IFS0bits.AD1IF = 0;
 }
 
 /**
@@ -551,9 +549,9 @@ inline static void ADC1_InterruptFlagClear(void)
         ADC1_InterruptPrioritySet(priorityValue); 
     </code>
 */
-inline static void ADC1_InterruptPrioritySet( uint16_t priorityValue )
+inline static void ADC1_InterruptPrioritySet(uint16_t priorityValue)
 {
-    IPC3bits.AD1IP = 0x7 & priorityValue;
+	IPC3bits.AD1IP = 0x7 & priorityValue;
 }
 
 /**
@@ -621,10 +619,10 @@ void ADC1_SetInterruptHandler(void* handler);
  Remarks:
    None
  */
-typedef enum 
+typedef enum
 {
-    ADC1_POS_123_CHANNEL_0 = 0x0,
-    ADC1_POS_123_CHANNEL_1 = 0x1
+	ADC1_POS_123_CHANNEL_0 = 0x0,
+	ADC1_POS_123_CHANNEL_1 = 0x1
 } ADC1_POS_123_CHANNEL;
 
 /** ADC Negative 123 Channels Definition
@@ -639,11 +637,11 @@ typedef enum
  Remarks:
    None
  */
-typedef enum 
+typedef enum
 {
-   ADC1_NEG_123_CHANNEL_0 = 0x0,
-   ADC1_NEG_123_CHANNEL_1 = 0x2,
-   ADC1_NEG_123_CHANNEL_2 = 0x3
+	ADC1_NEG_123_CHANNEL_0 = 0x0,
+	ADC1_NEG_123_CHANNEL_1 = 0x2,
+	ADC1_NEG_123_CHANNEL_2 = 0x3
 } ADC1_NEG_123_CHANNEL;
 
 /** ADC Data Format Type Definition
@@ -658,12 +656,12 @@ typedef enum
  Remarks:
    None
  */
-typedef enum 
+typedef enum
 {
-    ADC1_FORM_UNSIGNED_INT   = 0, /* Unsigned Integer */
-    ADC1_FORM_SIGNED_INT     = 1, /* Signed Integer */
-    ADC1_FORM_UNSIGNED_FRACT = 2, /* Unsigned Fraction */
-    ADC1_FORM_SIGNED_FRACT   = 3  /* Signed Integer */
+	ADC1_FORM_UNSIGNED_INT = 0,   /* Unsigned Integer */
+	ADC1_FORM_SIGNED_INT = 1,     /* Signed Integer */
+	ADC1_FORM_UNSIGNED_FRACT = 2, /* Unsigned Fraction */
+	ADC1_FORM_SIGNED_FRACT = 3    /* Signed Integer */
 } ADC1_FORM_TYPE;
 
 /** ADC Resolution Type Definition
@@ -678,10 +676,10 @@ typedef enum
  Remarks:
    None
  */
-typedef enum 
+typedef enum
 {
-    ADC1_RESOLUTION_10_BIT   = 0, /* 10-bit, 4-channel ADC operation */
-    ADC1_RESOLUTION_12_BIT   = 1  /* 12-bit, 1-channel ADC operation */
+	ADC1_RESOLUTION_10_BIT = 0, /* 10-bit, 4-channel ADC operation */
+	ADC1_RESOLUTION_12_BIT = 1  /* 12-bit, 1-channel ADC operation */
 } ADC1_RESOLUTION_TYPE;
 
 /** ADC Sampling Source Definition
@@ -696,22 +694,22 @@ typedef enum
  Remarks:
    None
  */
-typedef enum 
+typedef enum
 {
-    ADC1_SAMPLING_SOURCE_TMR3  =  0x2,
-    ADC1_SAMPLING_SOURCE_PTGO12  =  0x3,
-    ADC1_SAMPLING_SOURCE_TMR5  =  0x4,
-    ADC1_SAMPLING_SOURCE_AUTO  =  0x7,
-    ADC1_SAMPLING_SOURCE_INT0  =  0x1,
-    ADC1_SAMPLING_SOURCE_PWM_PRIMARY  =  0x3,
-    ADC1_SAMPLING_SOURCE_PWM2  =  0x1,
-    ADC1_SAMPLING_SOURCE_CTMU  =  0x6,
-    ADC1_SAMPLING_SOURCE_PTGO14  =  0x5,
-    ADC1_SAMPLING_SOURCE_MANUAL  =  0x0,
-    ADC1_SAMPLING_SOURCE_PWM1  =  0x0,
-    ADC1_SAMPLING_SOURCE_PTGO15  =  0x6,
-    ADC1_SAMPLING_SOURCE_PTGO13  =  0x4,
-    ADC1_SAMPLING_SOURCE_PWM3  =  0x2,
+	ADC1_SAMPLING_SOURCE_TMR3 = 0x2,
+	ADC1_SAMPLING_SOURCE_PTGO12 = 0x3,
+	ADC1_SAMPLING_SOURCE_TMR5 = 0x4,
+	ADC1_SAMPLING_SOURCE_AUTO = 0x7,
+	ADC1_SAMPLING_SOURCE_INT0 = 0x1,
+	ADC1_SAMPLING_SOURCE_PWM_PRIMARY = 0x3,
+	ADC1_SAMPLING_SOURCE_PWM2 = 0x1,
+	ADC1_SAMPLING_SOURCE_CTMU = 0x6,
+	ADC1_SAMPLING_SOURCE_PTGO14 = 0x5,
+	ADC1_SAMPLING_SOURCE_MANUAL = 0x0,
+	ADC1_SAMPLING_SOURCE_PWM1 = 0x0,
+	ADC1_SAMPLING_SOURCE_PTGO15 = 0x6,
+	ADC1_SAMPLING_SOURCE_PTGO13 = 0x4,
+	ADC1_SAMPLING_SOURCE_PWM3 = 0x2,
 } ADC1_SAMPLING_SOURCE;
 
 /** ADC Conversion Channel Type Definition
@@ -726,11 +724,11 @@ typedef enum
  Remarks:
    None
  */
-typedef enum 
+typedef enum
 {
-    ADC1_CONVERSION_CHANNELS_CH0    = 0, /* Converts only CH0 */
-    ADC1_CONVERSION_CHANNELS_CH01   = 1, /* Converts CH0 and CH1 */
-    ADC1_CONVERSION_CHANNELS_CH0123 = 2  /* Converts CH0, CH1, CH2 and CH3 */
+	ADC1_CONVERSION_CHANNELS_CH0 = 0,   /* Converts only CH0 */
+	ADC1_CONVERSION_CHANNELS_CH01 = 1,  /* Converts CH0 and CH1 */
+	ADC1_CONVERSION_CHANNELS_CH0123 = 2 /* Converts CH0, CH1, CH2 and CH3 */
 } ADC1_CONVERSION_CHANNELS_TYPE;
 
 /**
@@ -771,7 +769,7 @@ typedef enum
 */
 inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases. \nUse ADC1_SoftwareTriggerEnable instead."))) ADC1_SamplingStart(void)
 {
-   AD1CON1bits.SAMP = 1;
+	AD1CON1bits.SAMP = 1;
 }
 
 /**
@@ -812,7 +810,7 @@ inline static void __attribute__((deprecated("\nThis will be removed in future M
 */
 inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases. \nUse ADC1_SoftwareTriggerDisable instead."))) ADC1_SamplingStop(void)
 {
-   AD1CON1bits.SAMP = 0;
+	AD1CON1bits.SAMP = 0;
 }
 
 /**
@@ -851,7 +849,7 @@ inline static void __attribute__((deprecated("\nThis will be removed in future M
         }
     </code>
 */
-uint16_t __attribute__((deprecated("\nThis will be removed in future MCC releases."))) ADC1_ConversionResultBufferGet(uint16_t *buffer);
+uint16_t __attribute__((deprecated("\nThis will be removed in future MCC releases."))) ADC1_ConversionResultBufferGet(uint16_t* buffer);
 
 /**
   @Summary
@@ -877,9 +875,9 @@ uint16_t __attribute__((deprecated("\nThis will be removed in future MCC release
   @Example
     Refer to ADC1_Initialize(); for an example
  */
-inline static uint16_t __attribute__((deprecated("\nThis will be removed in future MCC releases."))) ADC1_Channel0ConversionResultGet(void) 
+inline static uint16_t __attribute__((deprecated("\nThis will be removed in future MCC releases."))) ADC1_Channel0ConversionResultGet(void)
 {
-    return ADC1BUF0;
+	return ADC1BUF0;
 }
 
 /**
@@ -906,9 +904,9 @@ inline static uint16_t __attribute__((deprecated("\nThis will be removed in futu
   @Example
     Refer to ADC1_Initialize(); for an example
  */
-inline static uint16_t __attribute__((deprecated("\nThis will be removed in future MCC releases."))) ADC1_Channel1ConversionResultGet(void) 
+inline static uint16_t __attribute__((deprecated("\nThis will be removed in future MCC releases."))) ADC1_Channel1ConversionResultGet(void)
 {
-    return ADC1BUF1;
+	return ADC1BUF1;
 }
 
 /**
@@ -935,9 +933,9 @@ inline static uint16_t __attribute__((deprecated("\nThis will be removed in futu
   @Example
     Refer to ADC1_Initialize(); for an example
  */
-inline static uint16_t __attribute__((deprecated("\nThis will be removed in future MCC releases."))) ADC1_Channel2ConversionResultGet(void) 
+inline static uint16_t __attribute__((deprecated("\nThis will be removed in future MCC releases."))) ADC1_Channel2ConversionResultGet(void)
 {
-    return ADC1BUF2;
+	return ADC1BUF2;
 }
 
 /**
@@ -964,9 +962,9 @@ inline static uint16_t __attribute__((deprecated("\nThis will be removed in futu
   @Example
     Refer to ADC1_Initialize(); for an example
  */
-inline static uint16_t __attribute__((deprecated("\nThis will be removed in future MCC releases."))) ADC1_Channel3ConversionResultGet(void) 
+inline static uint16_t __attribute__((deprecated("\nThis will be removed in future MCC releases."))) ADC1_Channel3ConversionResultGet(void)
 {
-    return ADC1BUF3;
+	return ADC1BUF3;
 }
 
 /**
@@ -990,9 +988,9 @@ inline static uint16_t __attribute__((deprecated("\nThis will be removed in futu
     Refer to ADC1_Initialize(); for an example
  
 */
-inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases."))) ADC1_ChannelSelectSet( ADC1_CHANNEL channel )
+inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases."))) ADC1_ChannelSelectSet(ADC1_CHANNEL channel)
 {
-    AD1CHS0bits.CH0SA = channel;
+	AD1CHS0bits.CH0SA = channel;
 }
 
 /**
@@ -1016,9 +1014,9 @@ inline static void __attribute__((deprecated("\nThis will be removed in future M
     Refer to ADC1_Initialize(); for an example
  
 */
-inline static uint16_t __attribute__((deprecated("\nThis will be removed in future MCC releases."))) ADC1_ChannelSelectGet( void )
+inline static uint16_t __attribute__((deprecated("\nThis will be removed in future MCC releases."))) ADC1_ChannelSelectGet(void)
 {
-    return AD1CHS0bits.CH0SA ;
+	return AD1CHS0bits.CH0SA;
 }
 
 /**
@@ -1041,9 +1039,9 @@ inline static uint16_t __attribute__((deprecated("\nThis will be removed in futu
   @Example
     Refer to ADC1_Initialize(); for an example
 */
-inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases."))) ADC1_FormatDataSet( ADC1_FORM_TYPE form )
+inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases."))) ADC1_FormatDataSet(ADC1_FORM_TYPE form)
 {
-    AD1CON1bits.FORM = form;
+	AD1CON1bits.FORM = form;
 }
 
 /**
@@ -1066,9 +1064,9 @@ inline static void __attribute__((deprecated("\nThis will be removed in future M
   @Example
     Refer to ADC1_Initialize(); for an example
 */
-inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases."))) ADC1_ResolutionModeSet( ADC1_RESOLUTION_TYPE resolution )
+inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases."))) ADC1_ResolutionModeSet(ADC1_RESOLUTION_TYPE resolution)
 {
-    AD1CON1bits.AD12B = resolution;
+	AD1CON1bits.AD12B = resolution;
 }
 
 /**
@@ -1094,7 +1092,7 @@ inline static void __attribute__((deprecated("\nThis will be removed in future M
 */
 inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases."))) ADC1_SimultaneousSamplingEnable(void)
 {
-    AD1CON1bits.SIMSAM = 1;
+	AD1CON1bits.SIMSAM = 1;
 }
 
 /**
@@ -1119,7 +1117,7 @@ inline static void __attribute__((deprecated("\nThis will be removed in future M
 */
 inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases."))) ADC1_SimultaneousSamplingDisble(void)
 {
-    AD1CON1bits.SIMSAM = 0;
+	AD1CON1bits.SIMSAM = 0;
 }
 
 /**
@@ -1144,7 +1142,7 @@ inline static void __attribute__((deprecated("\nThis will be removed in future M
 */
 inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases."))) ADC1_AutomaticSamplingEnable(void)
 {
-    AD1CON1bits.ASAM = 1;
+	AD1CON1bits.ASAM = 1;
 }
 
 /**
@@ -1169,7 +1167,7 @@ inline static void __attribute__((deprecated("\nThis will be removed in future M
 */
 inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases."))) ADC1_AutomaticSamplingDisable(void)
 {
-    AD1CON1bits.ASAM = 0;
+	AD1CON1bits.ASAM = 0;
 }
 
 /**
@@ -1195,7 +1193,7 @@ inline static void __attribute__((deprecated("\nThis will be removed in future M
 */
 inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases."))) ADC1_ConversionClockPrescalerSet(uint8_t prescaler)
 {
-    AD1CON3bits.ADCS = prescaler - 1;
+	AD1CON3bits.ADCS = prescaler - 1;
 }
 
 /**
@@ -1219,9 +1217,9 @@ inline static void __attribute__((deprecated("\nThis will be removed in future M
     Refer to ADC1_Initialize(); for an example
  
 */
-inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases."))) ADC1_Positive123ChannelSelect( ADC1_POS_123_CHANNEL channel )
+inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases."))) ADC1_Positive123ChannelSelect(ADC1_POS_123_CHANNEL channel)
 {
-    AD1CHS123 = (AD1CHS123 & 0xFF06) | channel;
+	AD1CHS123 = (AD1CHS123 & 0xFF06) | channel;
 }
 
 /**
@@ -1245,9 +1243,9 @@ inline static void __attribute__((deprecated("\nThis will be removed in future M
     Refer to ADC1_Initialize(); for an example
  
 */
-inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases."))) ADC1_Negative123ChannelSelect( ADC1_NEG_123_CHANNEL channel )
+inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases."))) ADC1_Negative123ChannelSelect(ADC1_NEG_123_CHANNEL channel)
 {
-    AD1CHS123bits.CH123NA = channel;
+	AD1CHS123bits.CH123NA = channel;
 }
 
 /**
@@ -1271,19 +1269,18 @@ inline static void __attribute__((deprecated("\nThis will be removed in future M
     Refer to ADC1_Initialize(); for an example
  
 */
-inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases."))) ADC1_ConversionChannelsSet( ADC1_CONVERSION_CHANNELS_TYPE channel )
+inline static void __attribute__((deprecated("\nThis will be removed in future MCC releases."))) ADC1_ConversionChannelsSet(ADC1_CONVERSION_CHANNELS_TYPE channel)
 {
-    AD1CON2bits.CHPS = channel;
+	AD1CON2bits.CHPS = channel;
 }
 
-#ifdef __cplusplus  // Provide C++ Compatibility
-
-    }
+#ifdef __cplusplus // Provide C++ Compatibility
+}
 
 #endif
 
 #endif //_ADC1_H
-    
+
 /**
  End of File
 */

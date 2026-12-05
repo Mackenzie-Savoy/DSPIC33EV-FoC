@@ -43,7 +43,7 @@
 */
 
 #ifndef _XTAL_FREQ
-#define _XTAL_FREQ  120000000UL
+#define _XTAL_FREQ 120000000UL
 #endif
 
 #include "xc.h"
@@ -51,7 +51,7 @@
 #include "system_types.h"
 
 #ifndef SYSTEM_H
-#define	SYSTEM_H
+#define SYSTEM_H
 /**
  * Initializes the CPU core control register.
  * @example
@@ -61,7 +61,7 @@
  */
 inline static void SYSTEM_CORCONInitialize()
 {
-    CORCON = (CORCON & 0x00F2) | CORCON_MODE_PORVALUES;    // POR value
+	CORCON = (CORCON & 0x00F2) | CORCON_MODE_PORVALUES; // POR value
 }
 
 /**
@@ -75,7 +75,7 @@ inline static void SYSTEM_CORCONInitialize()
  */
 inline static void SYSTEM_CORCONModeOperatingSet(SYSTEM_CORCON_MODES modeValue)
 {
-    CORCON = (CORCON & 0x00F2) | modeValue;
+	CORCON = (CORCON & 0x00F2) | modeValue;
 }
 
 /**
@@ -88,7 +88,7 @@ inline static void SYSTEM_CORCONModeOperatingSet(SYSTEM_CORCON_MODES modeValue)
  */
 inline static void SYSTEM_CORCONRegisterValueSet(uint16_t value)
 {
-    CORCON = value;
+	CORCON = value;
 }
 
 /**
@@ -100,8 +100,8 @@ inline static void SYSTEM_CORCONRegisterValueSet(uint16_t value)
  * </code>
  */
 inline static uint16_t SYSTEM_CORCONRegisterValueGet(void)
-{    
-    return CORCON;
+{
+	return CORCON;
 }
 
 
@@ -116,7 +116,7 @@ inline static uint16_t SYSTEM_CORCONRegisterValueGet(void)
  */
 inline static uint32_t SYSTEM_DeviceIdRegisterAddressGet(void)
 {
-    return __DEVID_BASE;
+	return __DEVID_BASE;
 }
 
 /**
@@ -131,7 +131,7 @@ inline static uint32_t SYSTEM_DeviceIdRegisterAddressGet(void)
     SYSTEM_Initialize(void);
  */
 void SYSTEM_Initialize(void);
-#endif	/* SYSTEM_H */
-/**
+#endif /* SYSTEM_H */
+       /**
  End of File
 */

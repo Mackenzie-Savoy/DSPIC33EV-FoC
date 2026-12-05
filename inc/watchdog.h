@@ -43,11 +43,11 @@
 */
 
 #ifndef WATCHDOG_H
-#define	WATCHDOG_H
+#define WATCHDOG_H
 
 /**
   Section: Type defines
- */ 
+ */
 
 /**
  * Enables Watch Dog Timer (WDT) using the software bit.
@@ -58,7 +58,7 @@
  */
 inline static void WATCHDOG_TimerSoftwareEnable(void)
 {
-    RCONbits.SWDTEN = 1;
+	RCONbits.SWDTEN = 1;
 }
 
 /**
@@ -70,7 +70,7 @@ inline static void WATCHDOG_TimerSoftwareEnable(void)
  */
 inline static void WATCHDOG_TimerSoftwareDisable(void)
 {
-    RCONbits.SWDTEN = 0;
+	RCONbits.SWDTEN = 0;
 }
 
 /**
@@ -82,10 +82,10 @@ inline static void WATCHDOG_TimerSoftwareDisable(void)
  */
 inline static void WATCHDOG_TimerClear(void)
 {
-    ClrWdt();
+	ClrWdt();
 }
 
-#endif	/* WATCHDOG_H */
-/**
+#endif /* WATCHDOG_H */
+       /**
  End of File
 */

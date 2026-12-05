@@ -43,7 +43,7 @@
 */
 
 #ifndef RESET_H
-#define	RESET_H
+#define RESET_H
 
 #include <stdint.h>
 #include "reset_types.h"
@@ -78,7 +78,7 @@ void RESET_CauseHandler(void);
  */
 void RESET_CauseClearAll();
 
-#endif	/* RESET_H */
-/**
+#endif /* RESET_H */
+       /**
  End of File
 */
