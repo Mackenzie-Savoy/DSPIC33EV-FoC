@@ -14,12 +14,12 @@
                 }
             ],
             "fileSet": "default",
-            "toolchain": "default-XC16"
+            "toolchain": "default"
         }
     ],
     "propertyGroups": [
         {
-            "name": "default-XC16",
+            "name": "default",
             "type": "toolchain",
             "provider": "microchip.toolchains:xc-dsc@4.00.00",
             "properties": {
