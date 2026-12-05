@@ -50,11 +50,11 @@
 #include <libq.h>
 
 
-#include "mcc_generated_files/system.h"
-#include "mcc_generated_files/pwm.h"
-#include "mcc_generated_files/pin_manager.h"
-#include "mcc_generated_files/uart1.h"
-#include "mcc_generated_files/adc1.h"
+#include "system.h"
+#include "pwm.h"
+#include "pin_manager.h"
+#include "uart1.h"
+#include "adc1.h"
 
 #include "svpwm.h"
 
