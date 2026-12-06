@@ -191,9 +191,6 @@ void __attribute__((interrupt, no_auto_psv)) _PWMSpEventMatchInterrupt()
     PDC1 = duty_c[0];
     PDC2 = duty_c[1];
     PDC3 = duty_c[2];
-    PHASE1 = duty_c[0] >> 1;
-    PHASE2 = duty_c[1] >> 1;
-    PHASE3 = duty_c[2] >> 1;
 
 	if (duty_c[0] > duty_c[1]) {
         TRIG1 = duty_c[0] + 500;
