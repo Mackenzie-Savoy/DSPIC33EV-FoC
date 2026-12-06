@@ -25,12 +25,12 @@ int main(void)
 	while (1) {
 		if (logdata.ready) {
 			sprintf(msg, "%08lX: %04X %04lX %04lX %04X %04X\r\n",
-			    logdata.tick,
-			    logdata.amp,
-			    logdata.hall_speed,
-			    logdata.bigind,
-			    logdata.curr_1,
-			    logdata.curr_2);
+				logdata.tick,
+				logdata.amp,
+				logdata.hall_speed,
+				logdata.bigind,
+				logdata.curr_1,
+				logdata.curr_2);
 			logdata.ready = 0;
 			send_string(msg);
 		}

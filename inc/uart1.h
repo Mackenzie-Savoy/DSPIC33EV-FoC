@@ -3,4 +3,4 @@
 
 void UART1_Initialize(void);
 
-#endif // __UART1_H__
+#endif /*__UART1_H__*/

@@ -63,20 +63,20 @@ void CONTROL_Initialize(void)
 	over_f = 0;
 	pwm_trigger = 1;
 
-    uint8_t h = (((uint8_t)HALL_A_GetValue()) << 2) | (((uint8_t)HALL_B_GetValue()) << 1) | ((uint8_t)HALL_C_GetValue());
-    if (h != 0 && h != 7) {
-        curr_hall_pos = prev_hall_pos = pos_LU[h - 1];
-        bigind = HALL_FIELD_START + 11930465UL * curr_hall_pos;
-    } else {
-        curr_hall_pos = prev_hall_pos = bigind = 0;
-    }
+	uint8_t h = (((uint8_t)HALL_A_GetValue()) << 2) | (((uint8_t)HALL_B_GetValue()) << 1) | ((uint8_t)HALL_C_GetValue());
+	if (h != 0 && h != 7) {
+		curr_hall_pos = prev_hall_pos = pos_LU[h - 1];
+		bigind = HALL_FIELD_START + 11930465UL * curr_hall_pos;
+	} else {
+		curr_hall_pos = prev_hall_pos = bigind = 0;
+	}
 
-    logdata.ready = 0;
+	logdata.ready = 0;
 }
 
 void __attribute__((__interrupt__, auto_psv)) _AD1Interrupt(void)
 {
-    IFS0bits.AD1IF = 0;
+	IFS0bits.AD1IF = 0;
 
 	/* CH1 AN0 IA, CH2 AN1 VREF, CH3 AN2 IC. Zero current reads ~VREF */
 	LED_RED_SetLow();
@@ -188,12 +188,12 @@ void __attribute__((interrupt, no_auto_psv)) _PWMSpEventMatchInterrupt()
 	get_table(angle + angleoffset, sin_val);
 
 	for (i = 0; i < 3; i++) duty_c[i] = (uint16_t)(((uint32_t)((sin_val[i] * amp) + 1572864000)) >> 19);
-    PDC1 = duty_c[0];
-    PDC2 = duty_c[1];
-    PDC3 = duty_c[2];
+	PDC1 = duty_c[0];
+	PDC2 = duty_c[1];
+	PDC3 = duty_c[2];
 
 	if (duty_c[0] > duty_c[1]) {
-        TRIG1 = duty_c[0] + 500;
+		TRIG1 = duty_c[0] + 500;
 		PWMCON1bits.FLTIEN = 1;
 		PWMCON2bits.FLTIEN = 0;
 	} else {
@@ -202,13 +202,13 @@ void __attribute__((interrupt, no_auto_psv)) _PWMSpEventMatchInterrupt()
 		PWMCON2bits.FLTIEN = 1;
 	}
 
-    if (!logdata.ready) {
-        logdata.tick = tick;
-        logdata.bigind = bigind;
-        logdata.hall_speed = hall_speed;
-        logdata.curr_1 = curr_1;
-        logdata.curr_2 = curr_2;
-        logdata.amp = amp;
-        logdata.ready = 1;
-    }
+	if (!logdata.ready) {
+		logdata.tick = tick;
+		logdata.bigind = bigind;
+		logdata.hall_speed = hall_speed;
+		logdata.curr_1 = curr_1;
+		logdata.curr_2 = curr_2;
+		logdata.amp = amp;
+		logdata.ready = 1;
+	}
 }
