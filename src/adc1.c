@@ -1,3 +1,4 @@
+#include <xc.h>
 #include "adc1.h"
 #include "helpers.h"
 
