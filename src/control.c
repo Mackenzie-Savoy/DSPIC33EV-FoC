@@ -75,8 +75,10 @@ void CONTROL_Initialize(void)
     logdata.ready = 0;
 }
 
-void ADC1_CallBack(void)
+void __attribute__((__interrupt__, auto_psv, weak)) _AD1Interrupt(void)
 {
+    IFS0bits.AD1IF = false;
+    
 	/* CH1 AN0 IA, CH2 AN1 VREF, CH3 AN2 IC. Zero current reads ~VREF */
 	LED_RED_SetLow();
 	curr_2 = ADC1BUF1;
