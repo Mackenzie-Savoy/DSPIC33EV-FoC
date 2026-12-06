@@ -1,5 +1,5 @@
-#ifndef _ADC1_H
-#define _ADC1_H
+#ifndef __ADC1_H__
+#define __ADC1_H__
 
 void ADC1_Initialize(void);
 
