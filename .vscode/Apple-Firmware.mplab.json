@@ -3,9 +3,10 @@
     "configurations": [
         {
             "name": "default",
-            "id": "conf1",
+            "id": "",
             "device": "dsPIC33EV32GM103",
             "imagePath": "./out/Apple-Firmware/default.elf",
+            "toolProperties": "default-tool-base",
             "packs": [
                 {
                     "name": "dsPIC33EV-GM-00X-10X_DFP",
@@ -14,18 +15,21 @@
                 }
             ],
             "fileSet": "default",
-            "toolchain": "default-XC16"
+            "toolchain": "default"
         }
     ],
     "propertyGroups": [
         {
-            "name": "default-XC16",
+            "name": "default",
             "type": "toolchain",
             "provider": "microchip.toolchains:xc-dsc@4.00.00",
             "properties": {
                 "compiler.optimization-level": "2",
                 "compiler++.optimization-level": "-O2",
-                "linker.remove-unused-sections": true
+                "linker.remove-unused-sections": true,
+                "global.common-include-directories": [
+                    "inc"
+                ]
             }
         }
     ],
@@ -33,10 +37,7 @@
         {
             "name": "default",
             "files": [
-                {
-                    "include": "**/*",
-                    "exclude": "**/@(build|_build|out|cmake|.vscode)/**/*"
-                }
+                "src/**/*"
             ]
         }
     ]
