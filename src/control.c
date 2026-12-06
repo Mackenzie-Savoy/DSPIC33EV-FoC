@@ -72,7 +72,7 @@ void CONTROL_Initialize(void)
         curr_hall_pos = prev_hall_pos = bigind = 0;
     }
 
-    logdata.data_ready = 0;
+    logdata.ready = 0;
 }
 
 void ADC1_CallBack(void)
