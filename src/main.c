@@ -50,7 +50,6 @@
 #include <libq.h>
 #include "system.h"
 #include "pin_manager.h"
-#include "uart1.h"
 #include "control.h"
 
 char msg[256];
@@ -58,7 +57,9 @@ char msg[256];
 void send_string(char* str)
 {
 	while (*str != 0) {
-		UART1_Write((uint8_t) * (str++));
+		while (U1STAbits.UTXBF == 1)
+			;
+		U1TXREG = *str++;
 	}
 }
 
