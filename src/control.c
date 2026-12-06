@@ -1,6 +1,5 @@
 #include <xc.h>
 #include <libq.h>
-#include <stdbool.h>
 #include "control.h"
 #include "pin_manager.h"
 #include "svpwm.h"
@@ -77,7 +76,7 @@ void CONTROL_Initialize(void)
 
 void __attribute__((__interrupt__, auto_psv)) _AD1Interrupt(void)
 {
-    IFS0bits.AD1IF = false;
+    IFS0bits.AD1IF = 0;
 
 	/* CH1 AN0 IA, CH2 AN1 VREF, CH3 AN2 IC. Zero current reads ~VREF */
 	LED_RED_SetLow();
@@ -88,7 +87,7 @@ void __attribute__((__interrupt__, auto_psv)) _AD1Interrupt(void)
 
 void __attribute__((interrupt, no_auto_psv)) _PWM1Interrupt()
 {
-	IFS5bits.PWM1IF = false;
+	IFS5bits.PWM1IF = 0;
 
 	if (!AD1CON1bits.DONE)
 		return;
@@ -97,7 +96,7 @@ void __attribute__((interrupt, no_auto_psv)) _PWM1Interrupt()
 }
 void __attribute__((interrupt, no_auto_psv)) _PWM2Interrupt()
 {
-	IFS5bits.PWM2IF = false;
+	IFS5bits.PWM2IF = 0;
 
 	if (!AD1CON1bits.DONE)
 		return;
@@ -107,7 +106,7 @@ void __attribute__((interrupt, no_auto_psv)) _PWM2Interrupt()
 
 void __attribute__((interrupt, no_auto_psv)) _PWM3Interrupt()
 {
-	IFS6bits.PWM3IF = false;
+	IFS6bits.PWM3IF = 0;
 
 	// Faulty walty
 	if (amp > 10) {
@@ -118,7 +117,7 @@ void __attribute__((interrupt, no_auto_psv)) _PWM3Interrupt()
 
 void __attribute__((interrupt, no_auto_psv)) _PWMSpEventMatchInterrupt()
 {
-	IFS3bits.PSEMIF = false;
+	IFS3bits.PSEMIF = 0;
 
 	int32_t sin_val[3];
 	uint16_t duty_c[3];

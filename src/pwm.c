@@ -1,5 +1,4 @@
 #include <xc.h>
-#include <stdbool.h>
 #include "pwm.h"
 #include "helpers.h"
 
@@ -218,11 +217,11 @@ void PWM_Initialize(void)
 	LEBDLY3 = 0;
 
 	//Interrupts
-	IFS3bits.PSEMIF = false;
-	IEC3bits.PSEMIE = true;
+	IFS3bits.PSEMIF = 0;
+	IEC3bits.PSEMIE = 1;
 
-	IFS5bits.PWM1IF = false;
-	IEC5bits.PWM1IE = true;
+	IFS5bits.PWM1IF = 0;
+	IEC5bits.PWM1IE = 1;
 
 	// SYNCOEN disabled; SEIEN enabled; SESTAT disabled; SEVTPS 1; SYNCSRC SYNCI1; SYNCEN disabled; PTSIDL disabled; PTEN disabled; EIPU disabled; SYNCPOL disabled;
 	PTCON =

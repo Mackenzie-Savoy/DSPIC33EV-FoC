@@ -49,7 +49,6 @@
   Section: Included Files
 */
 
-#include <stdbool.h>
 #include <stdint.h>
 
 #ifdef __cplusplus // Provide C++ Compatibility
@@ -137,7 +136,7 @@ void UART1_Write(uint8_t txData);
     true if byte can be read.
     false if byte can't be read right now.
 */
-bool UART1_IsRxReady(void);
+int UART1_IsRxReady(void);
 
 /**
   @Description
@@ -147,7 +146,7 @@ bool UART1_IsRxReady(void);
     true if byte can be written.
     false if byte can't be written right now.
 */
-bool UART1_IsTxReady(void);
+int UART1_IsTxReady(void);
 
 /**
   @Description
@@ -157,7 +156,7 @@ bool UART1_IsTxReady(void);
     true if all bytes transfered.
     false if there is still data pending to transfer.
 */
-bool UART1_IsTxDone(void);
+int UART1_IsTxDone(void);
 
 /*******************************************************************************
 

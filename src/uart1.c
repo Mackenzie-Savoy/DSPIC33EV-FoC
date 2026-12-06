@@ -90,17 +90,17 @@ void UART1_Write(uint8_t txData)
 	U1TXREG = txData; // Write the data byte to the USART.
 }
 
-bool UART1_IsRxReady(void)
+int UART1_IsRxReady(void)
 {
 	return U1STAbits.URXDA;
 }
 
-bool UART1_IsTxReady(void)
+int UART1_IsTxReady(void)
 {
 	return ((!U1STAbits.UTXBF) && U1STAbits.UTXEN);
 }
 
-bool UART1_IsTxDone(void)
+int UART1_IsTxDone(void)
 {
 	return U1STAbits.TRMT;
 }

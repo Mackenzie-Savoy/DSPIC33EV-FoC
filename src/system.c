@@ -128,7 +128,7 @@ void SYSTEM_Initialize(void)
 
 	AD1CON1bits.ADON = 1; // Turn on the A/D converter
 	AD1CON1bits.SAMP = 1; // trigger a little sample <3 <3 <3
-	PTCONbits.PTEN = true;
+	PTCONbits.PTEN = 1;
 }
 
 /**

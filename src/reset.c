@@ -42,7 +42,6 @@
     TERMS.
 */
 
-#include <stdbool.h>
 #include <stdint.h>
 #include "xc.h"
 #include "reset.h"
@@ -54,12 +53,12 @@
 /**
  Section: Function prototypes
 */
-static bool RESET_CauseFromSoftware(uint16_t resetCause);
-static bool RESET_CauseFromWatchdogTimer(uint16_t resetCause);
-static bool RESET_CauseFromConfigurationMismatch(uint16_t resetCause);
-static bool RESET_CauseFromIllegalOpcode(uint16_t resetCause);
-static bool RESET_CauseFromExternal(uint16_t resetCause);
-static bool RESET_CauseFromTrap(uint16_t resetCause);
+static int RESET_CauseFromSoftware(uint16_t resetCause);
+static int RESET_CauseFromWatchdogTimer(uint16_t resetCause);
+static int RESET_CauseFromConfigurationMismatch(uint16_t resetCause);
+static int RESET_CauseFromIllegalOpcode(uint16_t resetCause);
+static int RESET_CauseFromExternal(uint16_t resetCause);
+static int RESET_CauseFromTrap(uint16_t resetCause);
 static void RESET_CauseClear(RESET_MASKS resetFlagMask);
 
 uint16_t RESET_GetCause(void)
@@ -96,58 +95,40 @@ void __attribute__((weak)) RESET_CauseHandler(void)
 	}
 }
 
-static bool RESET_CauseFromTrap(uint16_t resetCause)
+static int RESET_CauseFromTrap(uint16_t resetCause)
 {
-	bool resetStatus = false;
-	if (resetCause & RESET_MASK_TRAPR) {
-		resetStatus = true;
-	}
-	return resetStatus;
+	if (resetCause & RESET_MASK_TRAPR) return 1;
+	return 0;
 }
 
-static bool RESET_CauseFromIllegalOpcode(uint16_t resetCause)
+static int RESET_CauseFromIllegalOpcode(uint16_t resetCause)
 {
-	bool resetStatus = false;
-	if (resetCause & RESET_MASK_IOPUWR) {
-		resetStatus = true;
-	}
-	return resetStatus;
+	if (resetCause & RESET_MASK_IOPUWR) return 1;
+	return 0;
 }
 
-static bool RESET_CauseFromConfigurationMismatch(uint16_t resetCause)
+static int RESET_CauseFromConfigurationMismatch(uint16_t resetCause)
 {
-	bool resetStatus = false;
-	if (resetCause & RESET_MASK_CM) {
-		resetStatus = true;
-	}
-	return resetStatus;
+	if (resetCause & RESET_MASK_CM) return 1;
+	return 0;
 }
 
-static bool RESET_CauseFromExternal(uint16_t resetCause)
+static int RESET_CauseFromExternal(uint16_t resetCause)
 {
-	bool resetStatus = false;
-	if (resetCause & RESET_MASK_EXTR) {
-		resetStatus = true;
-	}
-	return resetStatus;
+	if (resetCause & RESET_MASK_EXTR) return 1;
+	return 0;
 }
 
-static bool RESET_CauseFromSoftware(uint16_t resetCause)
+static int RESET_CauseFromSoftware(uint16_t resetCause)
 {
-	bool resetStatus = false;
-	if (resetCause & RESET_MASK_SWR) {
-		resetStatus = true;
-	}
-	return resetStatus;
+	if (resetCause & RESET_MASK_SWR) return 1;
+	return 0;
 }
 
-static bool RESET_CauseFromWatchdogTimer(uint16_t resetCause)
+static int RESET_CauseFromWatchdogTimer(uint16_t resetCause)
 {
-	bool resetStatus = false;
-	if (resetCause & RESET_MASK_WDTO) {
-		resetStatus = true;
-	}
-	return resetStatus;
+	if (resetCause & RESET_MASK_WDTO) return 1;
+	return 0;
 }
 
 static void RESET_CauseClear(RESET_MASKS resetFlagMask)

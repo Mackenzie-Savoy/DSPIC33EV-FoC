@@ -49,8 +49,6 @@
   Section: Included Files
 */
 
-#include <stdbool.h>
-
 /* 1: 16 MHz crystal + PLL (60 MIPS), 0: FRC + PLL (59.88 MIPS) */
 #ifndef CLOCK_USE_CRYSTAL
 #define CLOCK_USE_CRYSTAL 0
