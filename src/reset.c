@@ -8,7 +8,6 @@ static int RESET_CauseFromConfigurationMismatch(uint16_t resetCause);
 static int RESET_CauseFromIllegalOpcode(uint16_t resetCause);
 static int RESET_CauseFromExternal(uint16_t resetCause);
 static int RESET_CauseFromTrap(uint16_t resetCause);
-static void RESET_CauseClear(uint16_t resetFlagMask);
 
 uint16_t RESET_GetCause(void)
 {
