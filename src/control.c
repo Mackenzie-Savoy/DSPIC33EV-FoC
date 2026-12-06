@@ -1,9 +1,9 @@
 #include <xc.h>
 #include <libq.h>
+#include <stdbool.h>
 #include "control.h"
 #include "pin_manager.h"
 #include "svpwm.h"
-#include "pwm.h"
 
 /* Voltage amplitude (65000 FS) */
 #define AMP_MAX (20000)
@@ -75,10 +75,10 @@ void CONTROL_Initialize(void)
     logdata.ready = 0;
 }
 
-void __attribute__((__interrupt__, auto_psv, weak)) _AD1Interrupt(void)
+void __attribute__((__interrupt__, auto_psv)) _AD1Interrupt(void)
 {
     IFS0bits.AD1IF = false;
-    
+
 	/* CH1 AN0 IA, CH2 AN1 VREF, CH3 AN2 IC. Zero current reads ~VREF */
 	LED_RED_SetLow();
 	curr_2 = ADC1BUF1;
@@ -86,23 +86,29 @@ void __attribute__((__interrupt__, auto_psv, weak)) _AD1Interrupt(void)
 	vref = ADC1BUF2;
 }
 
-void PWM_Generator1_CallBack(void)
+void __attribute__((interrupt, no_auto_psv)) _PWM1Interrupt()
 {
+	IFS5bits.PWM1IF = false;
+
 	if (!AD1CON1bits.DONE)
 		return;
 	LED_RED_SetHigh();
 	AD1CON1bits.SAMP = 1;
 }
-void PWM_Generator2_CallBack(void)
+void __attribute__((interrupt, no_auto_psv)) _PWM2Interrupt()
 {
+	IFS5bits.PWM2IF = false;
+
 	if (!AD1CON1bits.DONE)
 		return;
 	LED_RED_SetHigh();
 	AD1CON1bits.SAMP = 1;
 }
 
-void PWM_Generator3_CallBack(void)
+void __attribute__((interrupt, no_auto_psv)) _PWM3Interrupt()
 {
+	IFS6bits.PWM3IF = false;
+
 	// Faulty walty
 	if (amp > 10) {
 		amp = amp - 10;
@@ -110,8 +116,10 @@ void PWM_Generator3_CallBack(void)
 		amp = 0;
 }
 
-void PWM_SpecialEvent_CallBack(void)
+void __attribute__((interrupt, no_auto_psv)) _PWMSpEventMatchInterrupt()
 {
+	IFS3bits.PSEMIF = false;
+
 	int32_t sin_val[3];
 	uint16_t duty_c[3];
 	//uint8_t hall_pos;
@@ -180,18 +188,20 @@ void PWM_SpecialEvent_CallBack(void)
 
 	get_table(angle + angleoffset, sin_val);
 
-	for (i = 0; i < 3; i++) {
-		duty_c[i] = (uint16_t)(((uint32_t)((sin_val[i] * amp) + 1572864000)) >> 19);
-		PWM_DutyCycleSet(i + 1, duty_c[i]);
-		PWM_PeriodSet(i + 1, duty_c[i] >> 1);
-	}
+	for (i = 0; i < 3; i++) duty_c[i] = (uint16_t)(((uint32_t)((sin_val[i] * amp) + 1572864000)) >> 19);
+    PDC1 = duty_c[0];
+    PDC2 = duty_c[1];
+    PDC3 = duty_c[2];
+    PHASE1 = duty_c[0] >> 1;
+    PHASE2 = duty_c[1] >> 1;
+    PHASE3 = duty_c[2] >> 1;
 
 	if (duty_c[0] > duty_c[1]) {
-		PWM_TriggerCompareValueSet(1, duty_c[0] + 500);
+        TRIG1 = duty_c[0] + 500;
 		PWMCON1bits.FLTIEN = 1;
 		PWMCON2bits.FLTIEN = 0;
 	} else {
-		PWM_TriggerCompareValueSet(2, (duty_c[0] >> 1) + (duty_c[1] >> 1) + 500);
+		TRIG2 = (duty_c[0] >> 1) + (duty_c[1] >> 1) + 500;
 		PWMCON1bits.FLTIEN = 0;
 		PWMCON2bits.FLTIEN = 1;
 	}

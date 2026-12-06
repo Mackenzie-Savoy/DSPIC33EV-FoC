@@ -118,7 +118,7 @@ void SYSTEM_Initialize(void)
 {
 	PIN_MANAGER_Initialize();
 	CLOCK_Initialize();
-  CONTROL_Initialize();
+	CONTROL_Initialize();
 	INTERRUPT_Initialize();
 	UART1_Initialize();
 	ADC1_Initialize();
@@ -128,7 +128,7 @@ void SYSTEM_Initialize(void)
 
 	AD1CON1bits.ADON = 1; // Turn on the A/D converter
 	AD1CON1bits.SAMP = 1; // trigger a little sample <3 <3 <3
-	PWM_Enable();
+	PTCONbits.PTEN = true;
 }
 
 /**

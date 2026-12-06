@@ -1,155 +1,221 @@
-/**
-  PWM Generated Driver File
-
-  @Company
-    Microchip Technology Inc.
-
-  @File Name
-    pwm.c
-
-  @Summary
-    This is the generated driver implementation file for the PWM driver using PIC24 / dsPIC33 / PIC32MM MCUs
-
-  @Description
-    This source file provides APIs for PWM.
-    Generation Information :
-        Product Revision  :  PIC24 / dsPIC33 / PIC32MM MCUs - 1.171.1
-        Device            :  dsPIC33EV32GM103 (ported from dsPIC33EP256MC506 MCLV-2 project)
-    The generated drivers are tested against the following:
-        Compiler          :  XC16 v1.70
-        MPLAB 	          :  MPLAB X v5.50
-*/
-
-/*
-    (c) 2020 Microchip Technology Inc. and its subsidiaries. You may use this
-    software and any derivatives exclusively with Microchip products.
-
-    THIS SOFTWARE IS SUPPLIED BY MICROCHIP "AS IS". NO WARRANTIES, WHETHER
-    EXPRESS, IMPLIED OR STATUTORY, APPLY TO THIS SOFTWARE, INCLUDING ANY IMPLIED
-    WARRANTIES OF NON-INFRINGEMENT, MERCHANTABILITY, AND FITNESS FOR A
-    PARTICULAR PURPOSE, OR ITS INTERACTION WITH MICROCHIP PRODUCTS, COMBINATION
-    WITH ANY OTHER PRODUCTS, OR USE IN ANY APPLICATION.
-
-    IN NO EVENT WILL MICROCHIP BE LIABLE FOR ANY INDIRECT, SPECIAL, PUNITIVE,
-    INCIDENTAL OR CONSEQUENTIAL LOSS, DAMAGE, COST OR EXPENSE OF ANY KIND
-    WHATSOEVER RELATED TO THE SOFTWARE, HOWEVER CAUSED, EVEN IF MICROCHIP HAS
-    BEEN ADVISED OF THE POSSIBILITY OR THE DAMAGES ARE FORESEEABLE. TO THE
-    FULLEST EXTENT ALLOWED BY LAW, MICROCHIP'S TOTAL LIABILITY ON ALL CLAIMS IN
-    ANY WAY RELATED TO THIS SOFTWARE WILL NOT EXCEED THE AMOUNT OF FEES, IF ANY,
-    THAT YOU HAVE PAID DIRECTLY TO MICROCHIP FOR THIS SOFTWARE.
-
-    MICROCHIP PROVIDES THIS SOFTWARE CONDITIONALLY UPON YOUR ACCEPTANCE OF THESE
-    TERMS.
-*/
-
-/**
-  Section: Included Files
-*/
-
+#include <xc.h>
+#include <stdbool.h>
 #include "pwm.h"
-
-/**
-  Section: Driver Interface
-*/
-
-// PWM Default Special Event Interrupt Handler
-static void (*PWM_SpecialEventInterruptHandler)(void) = NULL;
-
-// PWM Default PWM Generator Interrupt Handler
-static void (*PWM_Generator1InterruptHandler)(void) = NULL;
+#include "helpers.h"
 
 void PWM_Initialize(void)
 {
 	// PCLKDIV 1;
-	PTCON2 = 0x00;
+	PTCON2 = BITFIELD(PTCON2_PCLKDIV, 0);
 	// PTPER 6000;
-	PTPER = 0x1770;
+	PTPER = 6000;
 	// SEVTCMP 0;
-	SEVTCMP = 0x00;
+	SEVTCMP = 0;
 	// MDC 20000;
-	MDC = 0x4E20;
+	MDC = 20000;
 	// CHOPCLK 0; CHPCLKEN disabled;
-	CHOP = 0x00;
+	CHOP = BITFIELD(CHOP_CHOPCLK, 0) | BITFIELD(CHOP_CHPCLKEN, 0);
 	// PWMKEY 0;
-	PWMKEY = 0x00;
+	PWMKEY = 0;
 	// MDCS Primary; FLTIEN disabled; CAM Edge Aligned; DTC Positive dead time for all Output modes; TRGIEN enabled; XPRES disabled; ITB Master; IUE disabled; CLIEN disabled; MTBS disabled; DTCP disabled;
-	PWMCON1 = 0x400;
+	PWMCON1 =
+	    BITFIELD(PWMCON1_MDCS, 0) |
+	    BITFIELD(PWMCON1_FLTIEN, 0) |
+	    BITFIELD(PWMCON1_CAM, 0) |
+	    BITFIELD(PWMCON1_DTC, 0) |
+	    BITFIELD(PWMCON1_TRGIEN, 1) |
+	    BITFIELD(PWMCON1_XPRES, 0) |
+	    BITFIELD(PWMCON1_XPRES, 0) |
+	    BITFIELD(PWMCON1_ITB, 0) |
+	    BITFIELD(PWMCON1_IUE, 0) |
+	    BITFIELD(PWMCON1_CLIEN, 0) |
+	    BITFIELD(PWMCON1_DTCP, 0);
 	// MDCS Primary; FLTIEN disabled; CAM Edge Aligned; DTC Positive dead time for all Output modes; TRGIEN disabled; XPRES disabled; ITB Master; IUE disabled; CLIEN disabled; MTBS disabled; DTCP disabled;
-	PWMCON2 = 0x00;
+	PWMCON2 =
+	    BITFIELD(PWMCON2_MDCS, 0) |
+	    BITFIELD(PWMCON2_FLTIEN, 0) |
+	    BITFIELD(PWMCON2_CAM, 0) |
+	    BITFIELD(PWMCON2_DTC, 0) |
+	    BITFIELD(PWMCON2_TRGIEN, 0) |
+	    BITFIELD(PWMCON2_XPRES, 0) |
+	    BITFIELD(PWMCON2_XPRES, 0) |
+	    BITFIELD(PWMCON2_ITB, 0) |
+	    BITFIELD(PWMCON2_IUE, 0) |
+	    BITFIELD(PWMCON2_CLIEN, 0) |
+	    BITFIELD(PWMCON2_DTCP, 0);
 	// MDCS Primary; FLTIEN disabled; CAM Edge Aligned; DTC Positive dead time for all Output modes; TRGIEN disabled; XPRES disabled; ITB Master; IUE disabled; CLIEN disabled; MTBS disabled; DTCP disabled;
-	PWMCON3 = 0x00;
+	PWMCON3 =
+	    BITFIELD(PWMCON2_MDCS, 0) |
+	    BITFIELD(PWMCON2_FLTIEN, 0) |
+	    BITFIELD(PWMCON2_CAM, 0) |
+	    BITFIELD(PWMCON2_DTC, 0) |
+	    BITFIELD(PWMCON2_TRGIEN, 0) |
+	    BITFIELD(PWMCON2_XPRES, 0) |
+	    BITFIELD(PWMCON2_XPRES, 0) |
+	    BITFIELD(PWMCON2_ITB, 0) |
+	    BITFIELD(PWMCON2_IUE, 0) |
+	    BITFIELD(PWMCON2_CLIEN, 0) |
+	    BITFIELD(PWMCON2_DTCP, 0);
 	//FLTDAT PWM1L Low, PWM1H Low; SWAP disabled; OVRENH disabled; PENL enabled; PMOD Complementary Output Mode; OVRENL disabled; OSYNC disabled; POLL disabled; PENH enabled; CLDAT PWM1L Low, PWM1H Low; OVRDAT PWM1L Low, PWM1H Low; POLH disabled;
-	__builtin_write_PWMSFR(&IOCON1, 0xC002, &PWMKEY); /* SWAP: UCC27212 HI <- PWM1L */
+	const uint16_t IOCON1_DATA =
+	    BITFIELD(IOCON1_FLTDAT, 0) |
+	    BITFIELD(IOCON1_SWAP, 1) |
+	    BITFIELD(IOCON1_OVRENH, 0) |
+	    BITFIELD(IOCON1_PENL, 1) |
+	    BITFIELD(IOCON1_PMOD, 0) |
+	    BITFIELD(IOCON1_OVRENL, 0) |
+	    BITFIELD(IOCON1_OSYNC, 0) |
+	    BITFIELD(IOCON1_POLL, 0) |
+	    BITFIELD(IOCON1_PENH, 1) |
+	    BITFIELD(IOCON1_CLDAT, 0) |
+	    BITFIELD(IOCON1_OVRDAT, 0);
+	__builtin_write_PWMSFR(&IOCON1, IOCON1_DATA, &PWMKEY);
 	//FLTDAT PWM2L Low, PWM2H Low; SWAP disabled; OVRENH disabled; PENL enabled; PMOD Complementary Output Mode; OVRENL disabled; OSYNC disabled; POLL disabled; PENH enabled; CLDAT PWM2L Low, PWM2H Low; OVRDAT PWM2L Low, PWM2H Low; POLH disabled;
-	__builtin_write_PWMSFR(&IOCON2, 0xC002, &PWMKEY); /* SWAP: UCC27212 HI <- PWM2L */
+	const uint16_t IOCON2_DATA =
+	    BITFIELD(IOCON2_FLTDAT, 0) |
+	    BITFIELD(IOCON2_SWAP, 1) |
+	    BITFIELD(IOCON2_OVRENH, 0) |
+	    BITFIELD(IOCON2_PENL, 1) |
+	    BITFIELD(IOCON2_PMOD, 0) |
+	    BITFIELD(IOCON2_OVRENL, 0) |
+	    BITFIELD(IOCON2_OSYNC, 0) |
+	    BITFIELD(IOCON2_POLL, 0) |
+	    BITFIELD(IOCON2_PENH, 1) |
+	    BITFIELD(IOCON2_CLDAT, 0) |
+	    BITFIELD(IOCON2_OVRDAT, 0);
+	__builtin_write_PWMSFR(&IOCON2, IOCON2_DATA, &PWMKEY);
 	//FLTDAT PWM3L Low, PWM3H Low; SWAP disabled; OVRENH disabled; PENL enabled; PMOD Complementary Output Mode; OVRENL disabled; OSYNC disabled; POLL disabled; PENH enabled; CLDAT PWM3L Low, PWM3H Low; OVRDAT PWM3L Low, PWM3H Low; POLH disabled;
-	__builtin_write_PWMSFR(&IOCON3, 0xC002, &PWMKEY); /* SWAP: UCC27212 HI <- PWM3L */
+	const uint16_t IOCON3_DATA =
+	    BITFIELD(IOCON3_FLTDAT, 0) |
+	    BITFIELD(IOCON3_SWAP, 1) |
+	    BITFIELD(IOCON3_OVRENH, 0) |
+	    BITFIELD(IOCON3_PENL, 1) |
+	    BITFIELD(IOCON3_PMOD, 0) |
+	    BITFIELD(IOCON3_OVRENL, 0) |
+	    BITFIELD(IOCON3_OSYNC, 0) |
+	    BITFIELD(IOCON3_POLL, 0) |
+	    BITFIELD(IOCON3_PENH, 1) |
+	    BITFIELD(IOCON3_CLDAT, 0) |
+	    BITFIELD(IOCON3_OVRDAT, 0);
+	__builtin_write_PWMSFR(&IOCON3, IOCON3_DATA, &PWMKEY);
 	//FLTPOL enabled; CLPOL disabled; CLSRC FLT1; CLMOD disabled; FLTMOD PWM1H, PWM1L pins to FLTDAT values- Cycle; FLTSRC FLT32;
-	__builtin_write_PWMSFR(&FCLCON1, 0x03, &PWMKEY); /* no fault pin on this board */
+	const uint16_t FCLCON1_DATA =
+	    BITFIELD(FCLCON1_FLTPOL, 0) |
+	    BITFIELD(FCLCON1_CLPOL, 0) |
+	    BITFIELD(FCLCON1_CLSRC, 0) |
+	    BITFIELD(FCLCON1_CLMOD, 0) |
+	    BITFIELD(FCLCON1_FLTMOD, 3) |
+	    BITFIELD(FCLCON1_FLTSRC, 0);
+	__builtin_write_PWMSFR(&FCLCON1, FCLCON1_DATA, &PWMKEY);
 	//FLTPOL enabled; CLPOL disabled; CLSRC FLT1; CLMOD disabled; FLTMOD PWM2H, PWM2L pins to FLTDAT values- Cycle; FLTSRC FLT32;
-	__builtin_write_PWMSFR(&FCLCON2, 0x03, &PWMKEY); /* no fault pin on this board */
+	const uint16_t FCLCON2_DATA =
+	    BITFIELD(FCLCON2_FLTPOL, 0) |
+	    BITFIELD(FCLCON2_CLPOL, 0) |
+	    BITFIELD(FCLCON2_CLSRC, 0) |
+	    BITFIELD(FCLCON2_CLMOD, 0) |
+	    BITFIELD(FCLCON2_FLTMOD, 3) |
+	    BITFIELD(FCLCON2_FLTSRC, 0);
+	__builtin_write_PWMSFR(&FCLCON2, FCLCON2_DATA, &PWMKEY);
 	//FLTPOL enabled; CLPOL disabled; CLSRC FLT1; CLMOD disabled; FLTMOD PWM3H, PWM3L pins to FLTDAT values- Cycle; FLTSRC FLT32;
-	__builtin_write_PWMSFR(&FCLCON3, 0x03, &PWMKEY); /* no fault pin on this board */
-	// PDC1 0;
-	PDC1 = 0x00;
-	// PDC2 0;
-	PDC2 = 0x00;
-	// PDC3 0;
-	PDC3 = 0x00;
-	// PHASE1 0;
-	PHASE1 = 0x00;
-	// PHASE2 0;
-	PHASE2 = 0x00;
-	// PHASE3 0;
-	PHASE3 = 0x00;
-	// DTR1 40;
-	DTR1 = 0x28;
-	// DTR2 40;
-	DTR2 = 0x28;
-	// DTR3 40;
-	DTR3 = 0x28;
-	// ALTDTR1 40;
-	ALTDTR1 = 0x28;
-	// ALTDTR2 40;
-	ALTDTR2 = 0x28;
-	// ALTDTR3 40;
-	ALTDTR3 = 0x28;
-	// TRGCMP 0;
-	TRIG1 = 0x00;
-	// TRGCMP 0;
-	TRIG2 = 0x00;
-	// TRGCMP 0;
-	TRIG3 = 0x00;
+	const uint16_t FCLCON3_DATA =
+	    BITFIELD(FCLCON3_FLTPOL, 0) |
+	    BITFIELD(FCLCON3_CLPOL, 0) |
+	    BITFIELD(FCLCON3_CLSRC, 0) |
+	    BITFIELD(FCLCON3_CLMOD, 0) |
+	    BITFIELD(FCLCON3_FLTMOD, 3) |
+	    BITFIELD(FCLCON3_FLTSRC, 0);
+	__builtin_write_PWMSFR(&FCLCON3, FCLCON3_DATA, &PWMKEY);
 	// TRGDIV 1; TRGSTRT 0;
-	TRGCON1 = 0x00;
+	TRGCON1 =
+		BITFIELD(TRGCON1_TRGDIV, 0) |
+		BITFIELD(TRGCON1_TRGSTRT, 0);
 	// TRGDIV 1; TRGSTRT 0;
-	TRGCON2 = 0x00;
+	TRGCON2 =
+		BITFIELD(TRGCON2_TRGDIV, 0) |
+		BITFIELD(TRGCON2_TRGSTRT, 0);
 	// TRGDIV 1; TRGSTRT 0;
-	TRGCON3 = 0x00;
+	TRGCON3 =
+		BITFIELD(TRGCON3_TRGDIV, 0) |
+		BITFIELD(TRGCON3_TRGSTRT, 0);
 	// BPLL disabled; BPHH disabled; BPLH disabled; BCH disabled; FLTLEBEN disabled; PLR disabled; CLLEBEN disabled; BCL disabled; PLF disabled; PHR disabled; BPHL disabled; PHF disabled;
-	LEBCON1 = 0x00;
+	LEBCON1 =
+		BITFIELD(LEBCON1_BPLL, 0) |
+		BITFIELD(LEBCON1_BPHH, 0) |
+		BITFIELD(LEBCON1_BPLH, 0) |
+		BITFIELD(LEBCON1_BCH, 0) |
+		BITFIELD(LEBCON1_FLTLEBEN, 0) |
+		BITFIELD(LEBCON1_PLR, 0) |
+		BITFIELD(LEBCON1_CLLEBEN, 0) |
+		BITFIELD(LEBCON1_BCL, 0) |
+		BITFIELD(LEBCON1_PLF, 0) |
+		BITFIELD(LEBCON1_PHR, 0) |
+		BITFIELD(LEBCON1_BPHL, 0) |
+		BITFIELD(LEBCON1_PHF, 0);
 	// BPLL disabled; BPHH disabled; BPLH disabled; BCH disabled; FLTLEBEN disabled; PLR disabled; CLLEBEN disabled; BCL disabled; PLF disabled; PHR disabled; BPHL disabled; PHF disabled;
-	LEBCON2 = 0x00;
+	LEBCON2 =
+		BITFIELD(LEBCON2_BPLL, 0) |
+		BITFIELD(LEBCON2_BPHH, 0) |
+		BITFIELD(LEBCON2_BPLH, 0) |
+		BITFIELD(LEBCON2_BCH, 0) |
+		BITFIELD(LEBCON2_FLTLEBEN, 0) |
+		BITFIELD(LEBCON2_PLR, 0) |
+		BITFIELD(LEBCON2_CLLEBEN, 0) |
+		BITFIELD(LEBCON2_BCL, 0) |
+		BITFIELD(LEBCON2_PLF, 0) |
+		BITFIELD(LEBCON2_PHR, 0) |
+		BITFIELD(LEBCON2_BPHL, 0) |
+		BITFIELD(LEBCON2_PHF, 0);
 	// BPLL disabled; BPHH disabled; BPLH disabled; BCH disabled; FLTLEBEN disabled; PLR disabled; CLLEBEN disabled; BCL disabled; PLF disabled; PHR disabled; BPHL disabled; PHF disabled;
-	LEBCON3 = 0x00;
-	// LEB 0;
-	LEBDLY1 = 0x00;
-	// LEB 0;
-	LEBDLY2 = 0x00;
-	// LEB 0;
-	LEBDLY3 = 0x00;
+	LEBCON3 =
+		BITFIELD(LEBCON3_BPLL, 0) |
+		BITFIELD(LEBCON3_BPHH, 0) |
+		BITFIELD(LEBCON3_BPLH, 0) |
+		BITFIELD(LEBCON3_BCH, 0) |
+		BITFIELD(LEBCON3_FLTLEBEN, 0) |
+		BITFIELD(LEBCON3_PLR, 0) |
+		BITFIELD(LEBCON3_CLLEBEN, 0) |
+		BITFIELD(LEBCON3_BCL, 0) |
+		BITFIELD(LEBCON3_PLF, 0) |
+		BITFIELD(LEBCON3_PHR, 0) |
+		BITFIELD(LEBCON3_BPHL, 0) |
+		BITFIELD(LEBCON3_PHF, 0);
 	// CHOPLEN disabled; CHOPHEN disabled; BLANKSEL PWM1H; CHOPSEL No state blanking;
-	AUXCON1 = 0x100;
+	AUXCON1 =
+		BITFIELD(AUXCON1_CHOPLEN, 0) |
+		BITFIELD(AUXCON1_CHOPHEN, 0) |
+		BITFIELD(AUXCON1_BLANKSEL, 1) |
+		BITFIELD(AUXCON1_CHOPSEL, 0);
 	// CHOPLEN disabled; CHOPHEN disabled; BLANKSEL No state blanking; CHOPSEL No state blanking;
-	AUXCON2 = 0x00;
+	AUXCON2 =
+		BITFIELD(AUXCON2_CHOPLEN, 0) |
+		BITFIELD(AUXCON2_CHOPHEN, 0) |
+		BITFIELD(AUXCON2_BLANKSEL, 0) |
+		BITFIELD(AUXCON2_CHOPSEL, 0);
 	// CHOPLEN disabled; CHOPHEN disabled; BLANKSEL No state blanking; CHOPSEL No state blanking;
-	AUXCON3 = 0x00;
+	AUXCON3 =
+		BITFIELD(AUXCON3_CHOPLEN, 0) |
+		BITFIELD(AUXCON3_CHOPHEN, 0) |
+		BITFIELD(AUXCON3_BLANKSEL, 0) |
+		BITFIELD(AUXCON3_CHOPSEL, 0);
 
-	/* Initialize PWM Special Event Interrupt Handler*/
-	PWM_SetSpecialEventInterruptHandler(&PWM_SpecialEvent_CallBack);
-
-	/* Initialize PWM Generator Interrupt Handler*/
-	PWM_SetGenerator1InterruptHandler(&PWM_Generator1_CallBack);
+	PDC1 = 0;
+	PDC2 = 0;
+	PDC3 = 0;
+	PHASE1 = 0;
+	PHASE2 = 0;
+	PHASE3 = 0;
+	DTR1 = 40;
+	DTR2 = 40;
+	DTR3 = 40;
+	ALTDTR1 = 40;
+	ALTDTR2 = 40;
+	ALTDTR3 = 40;
+	TRIG1 = 0;
+	TRIG2 = 0;
+	TRIG3 = 0;
+	LEBDLY1 = 0;
+	LEBDLY2 = 0;
+	LEBDLY3 = 0;
 
 	//Interrupts
 	IFS3bits.PSEMIF = false;
@@ -159,83 +225,15 @@ void PWM_Initialize(void)
 	IEC5bits.PWM1IE = true;
 
 	// SYNCOEN disabled; SEIEN enabled; SESTAT disabled; SEVTPS 1; SYNCSRC SYNCI1; SYNCEN disabled; PTSIDL disabled; PTEN disabled; EIPU disabled; SYNCPOL disabled;
-	PTCON = 0x800;
+	PTCON =
+		BITFIELD(PTCON_SYNCOEN, 0) |
+		BITFIELD(PTCON_SEIEN, 1) |
+		BITFIELD(PTCON_SESTAT, 0) |
+		BITFIELD(PTCON_SEVTPS, 0) |
+		BITFIELD(PTCON_SYNCSRC, 0) |
+		BITFIELD(PTCON_SYNCEN, 0) |
+		BITFIELD(PTCON_PTSIDL, 0) |
+		BITFIELD(PTCON_PTEN, 0) |
+		BITFIELD(PTCON_EIPU, 0) |
+		BITFIELD(PTCON_SYNCPOL, 0);
 }
-
-void __attribute__((weak)) PWM_SpecialEvent_CallBack(void)
-{
-	// Add Application code here
-}
-
-void PWM_SetSpecialEventInterruptHandler(void* handler)
-{
-	PWM_SpecialEventInterruptHandler = handler;
-}
-
-void __attribute__((interrupt, no_auto_psv)) _PWMSpEventMatchInterrupt()
-{
-	if (PWM_SpecialEventInterruptHandler) {
-		// PWM SpecialEvent interrupt handler function
-		PWM_SpecialEventInterruptHandler();
-	}
-
-	// clear the PWM Generator4 interrupt flag
-	IFS3bits.PSEMIF = false;
-}
-
-void __attribute__((weak)) PWM_Generator1_CallBack(void)
-{
-	// Add Application code here
-}
-
-void PWM_SetGenerator1InterruptHandler(void* handler)
-{
-	PWM_Generator1InterruptHandler = handler;
-}
-
-void __attribute__((interrupt, no_auto_psv)) _PWM1Interrupt()
-{
-	if (PWM_Generator1InterruptHandler) {
-		// PWM Generator1 interrupt handler function
-		PWM_Generator1InterruptHandler();
-	}
-
-	IFS5bits.PWM1IF = false;
-}
-
-void __attribute__((weak)) PWM_Generator2_CallBack(void)
-{
-	// Add Application code here
-}
-
-void PWM_Generator2_Tasks(void)
-{
-	if (IFS3bits.PSEMIF) {
-		// PWM Generator2 callback function
-		PWM_Generator2_CallBack();
-
-		// clear the PWM Generator2 interrupt flag
-		IFS5bits.PWM2IF = 0;
-	}
-}
-
-void __attribute__((weak)) PWM_Generator3_CallBack(void)
-{
-	// Add Application code here
-}
-
-void PWM_Generator3_Tasks(void)
-{
-	if (IFS3bits.PSEMIF) {
-		// PWM Generator3 callback function
-		PWM_Generator3_CallBack();
-
-		// clear the PWM Generator3 interrupt flag
-		IFS6bits.PWM3IF = 0;
-	}
-}
-
-
-/**
- End of File
-*/
