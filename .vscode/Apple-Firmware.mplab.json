@@ -3,10 +3,9 @@
     "configurations": [
         {
             "name": "default",
-            "id": "",
+            "id": "conf1",
             "device": "dsPIC33EV32GM103",
             "imagePath": "./out/Apple-Firmware/default.elf",
-            "toolProperties": "default-tool-base",
             "packs": [
                 {
                     "name": "dsPIC33EV-GM-00X-10X_DFP",
@@ -16,6 +15,13 @@
             ],
             "fileSet": "default",
             "toolchain": "default"
+        },
+        {
+            "name": "default-noxtal",
+            "id": "conf1",
+            "imagePath": "./out/Apple-Firmware/default-noxtal.elf",
+            "toolchain": "default-noxtal",
+            "extend": "default"
         }
     ],
     "propertyGroups": [
@@ -29,6 +35,16 @@
                 "linker.remove-unused-sections": true,
                 "global.common-include-directories": [
                     "inc"
+                ]
+            }
+        },
+        {
+            "name": "default-noxtal",
+            "extend": "default",
+            "provider": "microchip.toolchains:xc-dsc@4.00.00",
+            "properties": {
+                "global.global-macros": [
+                    "CLOCK_USE_CRYSTAL=0"
                 ]
             }
         }
