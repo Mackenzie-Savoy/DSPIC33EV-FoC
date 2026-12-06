@@ -123,8 +123,8 @@ void SYSTEM_Initialize(void)
 	UART1_Initialize();
 	ADC1_Initialize();
 	PWM_Initialize();
-	INTERRUPT_GlobalEnable();
 	SYSTEM_CORCONModeOperatingSet(CORCON_MODE_PORVALUES);
+	__builtin_enable_interrupts();
 
 	AD1CON1bits.ADON = 1; // Turn on the A/D converter
 	AD1CON1bits.SAMP = 1; // trigger a little sample <3 <3 <3
