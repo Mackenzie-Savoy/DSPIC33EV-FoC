@@ -25,13 +25,13 @@
     TERMS.
 **/
 
+#include <libpic30.h>
+#include <stdint.h>
+#include "clock.h"
 
 #ifndef FCY
 #define FCY (_XTAL_FREQ / 2)
 #endif
-#include "clock.h"
-#include <libpic30.h>
-#include <stdint.h>
 
 /**
 *  \ingroup doc_driver_delay_code
