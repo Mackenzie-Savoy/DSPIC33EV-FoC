@@ -69,7 +69,7 @@ void PIN_MANAGER_Initialize(void)
 	* Setting the GPIO Direction SFR(s)
 	***************************************************************************/
 	TRISA = 0x0117;
-	TRISB = 0x03ED; // RB7 HALLA, RB8 HALLC in
+	TRISB = 0x03CD; // RB7 HALLA, RB8 HALLC in; RB5 (TP4) out for U1TX telemetry
 	TRISC = 0x0101; // RC0 U1RX, RC8 HALLB inputs
 
 	/****************************************************************************
@@ -102,6 +102,7 @@ void PIN_MANAGER_Initialize(void)
 	__builtin_write_OSCCONL(OSCCON & 0xbf); // unlock PPS
 
 	RPOR5bits.RP49R = 0x0001;   //RC1->UART1:U1TX
+	RPOR1bits.RP37R = 0x0001;   //RB5 (TP4)->UART1:U1TX, telemetry probe point
 	RPINR18bits.U1RXR = 0x0030; //RC0->UART1:U1RX
 
 	__builtin_write_OSCCONL(OSCCON | 0x40); // lock PPS

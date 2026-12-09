@@ -1,99 +1,60 @@
-#include <libq.h>
-#include <math.h>
 #include "focalgo.h"
 
-_Q16 kp1;
-_Q16 kp2;
-_Q16 kp3;
-_Q16 ki1;
-_Q16 ki2;
-_Q16 ki3;
+/* Quarter-wave sine, Q15, 256 steps from 0 to 90 deg inclusive */
+static const int16_t sin_quarter[257] = {
+	0, 201, 402, 603, 804, 1005, 1206, 1407, 1608, 1809, 2009, 2210,
+	2410, 2611, 2811, 3012, 3212, 3412, 3612, 3811, 4011, 4210, 4410, 4609,
+	4808, 5007, 5205, 5404, 5602, 5800, 5998, 6195, 6393, 6590, 6786, 6983,
+	7179, 7375, 7571, 7767, 7962, 8157, 8351, 8545, 8739, 8933, 9126, 9319,
+	9512, 9704, 9896, 10087, 10278, 10469, 10659, 10849, 11039, 11228, 11417, 11605,
+	11793, 11980, 12167, 12353, 12539, 12725, 12910, 13094, 13279, 13462, 13645, 13828,
+	14010, 14191, 14372, 14553, 14732, 14912, 15090, 15269, 15446, 15623, 15800, 15976,
+	16151, 16325, 16499, 16673, 16846, 17018, 17189, 17360, 17530, 17700, 17869, 18037,
+	18204, 18371, 18537, 18703, 18868, 19032, 19195, 19357, 19519, 19680, 19841, 20000,
+	20159, 20317, 20475, 20631, 20787, 20942, 21096, 21250, 21403, 21554, 21705, 21856,
+	22005, 22154, 22301, 22448, 22594, 22739, 22884, 23027, 23170, 23311, 23452, 23592,
+	23731, 23870, 24007, 24143, 24279, 24413, 24547, 24680, 24811, 24942, 25072, 25201,
+	25329, 25456, 25582, 25708, 25832, 25955, 26077, 26198, 26319, 26438, 26556, 26674,
+	26790, 26905, 27019, 27133, 27245, 27356, 27466, 27575, 27683, 27790, 27896, 28001,
+	28105, 28208, 28310, 28411, 28510, 28609, 28706, 28803, 28898, 28992, 29085, 29177,
+	29268, 29358, 29447, 29534, 29621, 29706, 29791, 29874, 29956, 30037, 30117, 30195,
+	30273, 30349, 30424, 30498, 30571, 30643, 30714, 30783, 30852, 30919, 30985, 31050,
+	31113, 31176, 31237, 31297, 31356, 31414, 31470, 31526, 31580, 31633, 31685, 31736,
+	31785, 31833, 31880, 31926, 31971, 32014, 32057, 32098, 32137, 32176, 32213, 32250,
+	32285, 32318, 32351, 32382, 32412, 32441, 32469, 32495, 32521, 32545, 32567, 32589,
+	32609, 32628, 32646, 32663, 32678, 32692, 32705, 32717, 32728, 32737, 32745, 32752,
+	32757, 32761, 32765, 32766, 32767
+};
 
-_Q16 despeed;
-_Q16 Iqref, Vq, Vd;
-_Q16 parkcurrent[2];
-
-static void park_clark_trans(int16_t i_a, int16_t i_b, uint16_t rawangle, _Q16* value)
+int16_t foc_sin(uint16_t angle)
 {
-	// take raw angle
-	// 2pi*#poles / (size of look up table) = LSB OF LOOKUP
-	// LSB OF LOOKUP/Fixed size = angle
-	// for Q_16 2^-16, 15 pole, 2^14 as the table size this is 377
-	_Q16 ia = ((int32_t)i_a) << 16;
-	_Q16 ib = ((int32_t)i_b) << 16;
-	_Q16 angle = ((_Q16)rawangle) * 377;
-	_Q16 sinang = _Q16sin(angle);
-	_Q16 cosang = _Q16cos(angle);
-	_Q16 i_beta = _Q16mpy(_Q16mac(0x20000, ib, ia), 0x000093CD); // i_beta = (2*ib + ia)/sqrt(3)
-	_Q16 i_d = _Q16mac(ia, cosang, _Q16mpy(i_beta, sinang));
-	_Q16 i_q = _Q16mac(_Q16neg(ia), sinang, _Q16mpy(i_beta, cosang));
-	value[0] = i_d;
-	value[1] = i_q;
-
-	return;
+	uint16_t i = angle >> 6; /* 1024 steps per turn */
+	uint16_t k = i & 0xFF;
+	switch (i >> 8) {
+	case 0: return sin_quarter[k];
+	case 1: return sin_quarter[256 - k];
+	case 2: return -sin_quarter[k];
+	default: return -sin_quarter[256 - k];
+	}
 }
 
-/*static void inverse_park_clark_trans(_Q16 voltq, _Q16 voltd, uint16_t rawangle, int16_t* value)
+int16_t foc_cos(uint16_t angle)
 {
-	// take raw angle
-	// 2pi*#poles / (size of look up table) = desired LSB
-	// desired LSB/float size = angle
-	// for Q_16 2^-16, 15 pole, 2^14 as the table size this is 377
-	_Q16 vr2;
-	_Q16 vr3;
-	_Q16 angle = (_Q16)((uint32_t)(rawangle) * 377);
-	_Q16 va = (_Q16)(voltd * _Q16cos(angle) - voltq * _Q16sin(angle));
-	_Q16 vb = (_Q16)(voltd * _Q16sin(angle) + voltq * _Q16cos(angle));
-	vr2 = (-1 * vb + ((_Q16)1.73205081 * va)) / 2;
-	vr3 = (-1 * vb - ((_Q16)1.73205081 * va)) / 2;
-	value[0] = vb;
-	value[1] = vr2;
-	value[2] = vr3;
-
-	return;
-}*/
-
-static _Q16 PID_con(_Q16 Kp, _Q16 Ki, _Q16 des, _Q16 mes)
-{
-	static _Q16 err_acc = 0;
-	_Q16 val;
-	_Q16 err;
-	err = des - mes;
-	err_acc += err;
-	val = _Q16mac(Kp, err, _Q16mpy(Ki, err_acc));
-	return val;
+	return foc_sin(angle + 16384u);
 }
-void foc_get_offset(int16_t curr_1, int16_t curr_2, uint16_t angle, _Q16* mag_angle, int32_t hall_speed)
+
+void foc_clarke_park(int16_t ia, int16_t ic, uint16_t theta, int16_t* id, int16_t* iq)
 {
-	_Q16 parkcurrent[2];
-	float vvd, vvq, flmag;
-	kp1 = _Q16ftoi(0.0f);
-	kp2 = _Q16ftoi(0.0f);
-	kp3 = _Q16ftoi(0.0f);
-	ki1 = _Q16ftoi(0.0f);
-	ki2 = _Q16ftoi(0.0f);
-	ki3 = _Q16ftoi(0.0f);
-	despeed = _Q16ftoi(1.0f);
-	park_clark_trans(curr_1, curr_2, angle, parkcurrent); // gives iq and id
-	// park_clark_trans(1080,800,60,parkcurrent);//gives iq and id
-	// begin implementation of FoC (all values are initial 0)
-	Iqref = PID_con(kp1, ki1, despeed, (_Q16)(hall_speed << 16));
-
-	Iqref = PID_con(kp1, ki1, despeed, _Q16ftoi(10.0f));
-	Vq = PID_con(kp2, ki2, Iqref, parkcurrent[1]);
-	// Vq = Iqref;
-	// Vq = Iqref;
-	Vd = PID_con(kp3, ki3, despeed, parkcurrent[0]);
-	vvd = _itofQ16(Vd);
-	vvq = _itofQ16(Vq);
-	flmag = sqrt((vvd * vvd) + (vvq * vvq));
-	mag_angle[0] = _Q16ftoi(flmag);
-	mag_angle[1] = _Q16ftoi(atan2(vvq, vvd));
-	mag_angle[3] = (_Q16)(hall_speed << 16);
-	// mag_angle[0] = Vq;
-	// mag_angle[1] = Vd;
-
-
-
-	// send voltage cmd to the SVPWM implementation
+	/* Measured: the phase sensed as IC leads phase A by 120 deg,
+	 * so the lagging phase is ib = -(ia + ic):
+	 *   alpha = ia, beta = (ia + 2 ib) / sqrt(3) = -(ia + 2 ic) / sqrt(3)
+	 * For a current ia = sin(t), (alpha, beta) points at t - 90 deg, so
+	 *   iq = alpha sin(t) - beta cos(t)
+	 *   id = -(alpha cos(t) + beta sin(t))   (positive id = current lagging the q axis) */
+	int32_t a = ia;
+	int32_t b = -((((int32_t)ia + 2 * (int32_t)ic) * 18919L) >> 15); /* 18919 = 2^15 / sqrt(3) */
+	int32_t s = foc_sin(theta);
+	int32_t c = foc_cos(theta);
+	*iq = (int16_t)((a * s - b * c) >> 15);
+	*id = (int16_t)(-((a * c + b * s) >> 15));
 }

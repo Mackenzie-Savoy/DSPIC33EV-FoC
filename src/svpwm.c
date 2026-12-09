@@ -262,11 +262,9 @@ static const int16_t svpwm_tab[2048] = {
 /* index is mechanical angle, 2^14 per rev. B and C at +364 (120 deg electrical) */
 void get_table(uint16_t index, int32_t* table_values)
 {
-	int i;
-	for (i = 0; i < 3; i++) {
-		/* mechanical -> electrical */
-		uint16_t elec = (uint16_t)(index * 15u) & 0x3FFF;
+	uint16_t elec = (uint16_t)(index * 15u) & 0x3FFF;
+	for (int i = 0; i < 3; i++) {
 		table_values[i] = svpwm_tab[elec >> 3];
-		index += 364; /* 2^14/15/3 */
+		elec = (elec + 5461u) & 0x3FFF; 
 	}
 }
