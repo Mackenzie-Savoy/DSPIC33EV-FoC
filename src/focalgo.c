@@ -76,26 +76,32 @@ uint16_t foc_isqrt(uint32_t x)
 	return (uint16_t)r;
 }
 
-int16_t foc_pi(foc_pi_t* pi, int16_t err, int16_t limit)
+int16_t foc_pi_range(foc_pi_t* pi, int16_t err, int16_t lo, int16_t hi)
 {
 	int32_t i = pi->integ;
-	int32_t lim8 = (int32_t)limit << 8;
+	int32_t lo8 = (int32_t)lo << 8;
+	int32_t hi8 = (int32_t)hi << 8;
 	int32_t out8 = (int32_t)pi->kp * err + i;
 	int32_t out;
 
 	/* Integrate only if that doesn't push an output already at its limit further out */
-	if (!((out8 >= lim8 && err > 0) || (out8 <= -lim8 && err < 0))) {
+	if (!((out8 >= hi8 && err > 0) || (out8 <= lo8 && err < 0))) {
 		i += (int32_t)pi->ki * err;
-		if (i > lim8)
-			i = lim8;
-		else if (i < -lim8)
-			i = -lim8;
+		if (i > hi8)
+			i = hi8;
+		else if (i < lo8)
+			i = lo8;
 		pi->integ = i;
 	}
 	out = ((int32_t)pi->kp * err + pi->integ) >> 8;
-	if (out > limit)
-		out = limit;
-	else if (out < -limit)
-		out = -limit;
+	if (out > hi)
+		out = hi;
+	else if (out < lo)
+		out = lo;
 	return (int16_t)out;
+}
+
+int16_t foc_pi(foc_pi_t* pi, int16_t err, int16_t limit)
+{
+	return foc_pi_range(pi, err, (int16_t)-limit, limit);
 }

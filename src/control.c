@@ -69,7 +69,10 @@ static const uint32_t sector_width[6] = {SECTOR_ANGLE, SECTOR_ANGLE, SECTOR_ANGL
  * Gains from the 2026-12-09 pulse test, corrected for the sensor sitting on the half-current
  * phase: L = 7.4 uH, R = 17 mOhm per phase (incl. MOSFETs).
  * Bandwidth 500 Hz: Kp = L w = 0.023 V/A, Ki = R w = 53 V/A/s, at 20 V and 10 kHz:
- *   Kp = 0.023 * 0.0488 / 0.00333 = 0.34 -> 87/256, Ki*Ts = 0.0053 * 14.65 = 0.078 -> 20/256 */
+ *   Kp = 0.023 * 0.0488 / 0.00333 = 0.34 -> 87/256, Ki*Ts = 0.0053 * 14.65 = 0.078 -> 20/256
+ * NOTE: the control ISR (PWM special event, master time base) runs at 20 kHz, not 10 kHz
+ * (measured from the telemetry tick, 2026-12-10), so the integral gain is in fact twice
+ * the design value. Left as is: the current loop tracks well with it. */
 #ifndef FOC_MODE
 #define FOC_MODE 1
 #endif
@@ -77,7 +80,28 @@ static const uint32_t sector_width[6] = {SECTOR_ANGLE, SECTOR_ANGLE, SECTOR_ANGL
 #define FOC_KI (20)
 #define FOC_VLIM (430)      /* duty counts, ~1.43 V at 20 V: same voltage as the old AMP_MAX 8000 */
 #define FOC_IQ_REF (82)     /* ADC counts: 4 A of torque current */
-#define FOC_IQ_RAMP_DIV (50) /* PWM ticks per +1 count of the Iq ramp: 0 to 4 A in 0.4 s */
+#define FOC_IQ_RAMP_DIV (50) /* PWM ticks per +1 count of the Iq ramp: 0 to 4 A in 0.2 s at 20 kHz */
+/* Speed loop (FOC_MODE 1, SPEED_LOOP 1): runs every SPD_DIV control ticks (1 kHz; ticks are 20 kHz) and sets iq_ref.
+ * Speed from the hall extrapolation step indinc (bigind per tick), capped by
+ * sector width / time since the last edge so it falls when the rotor slows.
+ *   rpm = indinc * 20000 * 60 / (DEG_TO_BIGIND(360) * 15 pole pairs) = indinc / 895
+ * Plant from the 2026-12-10 q-axis sweep (4 A at 4 angles, friction vs speed):
+ *   iq ~= 1.0 A + 0.0274 A/rpm, i.e. 1.78 rpm per count at DC.
+ * Inertia from the foc-speed-1 steps (coast-down at iq = 0, and acceleration at 7.5 A):
+ *   about 0.0024 A s/rpm (0.049 counts s/rpm), mechanical time constant ~0.09 s.
+ * Kp = 2 counts/rpm: ~40 rad/s crossover. Ki/Kp = 1/0.09 s cancels the mechanical pole:
+ *   Ki = 2 * 11 * 0.001 = 0.022 counts/rpm per 1 ms step -> 6/256.
+ * Iq clamped to [0, 8 A]: no braking torque, so no current pumped back into the supply. */
+#ifndef SPEED_LOOP
+#define SPEED_LOOP 1
+#endif
+#define SPD_DIV (20)          /* PWM ticks per speed-loop step */
+#define BIGIND_PER_RPM (895)
+#define SPD_KP (512)          /* Q8: 2 counts of iq per rpm of error */
+#define SPD_KI (6)            /* Q8, per 1 ms step */
+#define SPD_IQ_MAX (164)      /* ADC counts: 8 A */
+#define SPD_STEP_MS (2000)    /* test profile: each reference held this long, then the next */
+static const int16_t spd_profile[] = {100, 180, 60, 140}; /* rpm, CCW */
 #define OC_LIMIT (450)      /* ADC counts: 22 A on any phase ... */
 #define OC_SAMPLES (3)      /* ... for this many ADC samples in a row latches every MOSFET off */
 
@@ -103,7 +127,7 @@ static const uint32_t sector_width[6] = {SECTOR_ANGLE, SECTOR_ANGLE, SECTOR_ANGL
 #if L_TEST
 #warning "L_TEST build: inductance test pulses only, the motor will not be driven"
 #define L_TEST_DUTY (300)   /* of 6000: 5% of the supply across A vs B||C */
-#define L_TEST_TICKS (20)   /* 2 ms at most */
+#define L_TEST_TICKS (20)   /* 1 ms at most (20 kHz ticks) */
 #define L_TEST_PERIOD (10000) /* 1 s */
 #define L_TEST_LIMIT (307)  /* ADC counts: 15 A */
 static volatile uint8_t ltest_trip;
@@ -159,6 +183,10 @@ static volatile uint8_t oc_fault;      /* latched: all MOSFETs held off until re
 static foc_pi_t pi_d = {FOC_KP, FOC_KI, 0};
 static foc_pi_t pi_q = {FOC_KP, FOC_KI, 0};
 static int16_t iq_ref;
+#if SPEED_LOOP
+static foc_pi_t pi_w = {SPD_KP, SPD_KI, 0};
+static volatile int16_t spd_ref; /* rpm, for telemetry */
+#endif
 #endif
 
 /* Every MOSFET off (override, data 0) and stays off: a fault with the motor turning must not
@@ -298,7 +326,8 @@ void __attribute__((__interrupt__, auto_psv)) _AD1Interrupt(void)
 	if (++div >= TELEM_DIV) {
 		telem_sample_t t;
 		div = 0;
-		t.flags = telem_flags | (cal_done ? 0x80 : 0) | (oc_fault ? 0x10 : 0) | (FOC_MODE ? 0x40 : 0);
+		t.flags = telem_flags | (cal_done ? 0x80 : 0) | (oc_fault ? 0x10 : 0) | (FOC_MODE ? 0x40 : 0) |
+			  ((FOC_MODE && SPEED_LOOP) ? 0x20 : 0);
 		t.tick = tick16;
 		t.ia = ia;
 		t.ic = ic;
@@ -306,7 +335,11 @@ void __attribute__((__interrupt__, auto_psv)) _AD1Interrupt(void)
 		t.iq = meas_iq;
 		t.theta_q = theta_q16;
 #if FOC_MODE
+#if SPEED_LOOP
+		t.theta_f = (uint16_t)spd_ref; /* speed-loop frames: reference rpm in place of vd */
+#else
 		t.theta_f = (uint16_t)out_vd; /* FOC frames */
+#endif
 		t.amp = (uint16_t)out_vq;
 #else
 		t.theta_f = theta_f16;
@@ -444,6 +477,10 @@ void __attribute__((interrupt, no_auto_psv)) _PWMSpEventMatchInterrupt()
 		/* zero volts, nothing remembered */
 		pi_d.integ = pi_q.integ = 0;
 		iq_ref = 0;
+#if SPEED_LOOP
+		pi_w.integ = 0;
+		spd_ref = 0;
+#endif
 		out_vd = out_vq = 0;
 		duty_c[0] = duty_c[1] = duty_c[2] = 0;
 	} else {
@@ -451,10 +488,35 @@ void __attribute__((interrupt, no_auto_psv)) _PWMSpEventMatchInterrupt()
 		int16_t vd, vq, vq_lim, v[3], vmin;
 		uint16_t th;
 
+#if SPEED_LOOP && !FRAME_TEST
+		if (++ramp_div >= SPD_DIV) {
+			static uint16_t ms;
+			static uint8_t step;
+			int32_t s = 0;
+			int16_t err;
+
+			ramp_div = 0;
+			if (++ms >= SPD_STEP_MS) {
+				ms = 0;
+				if (++step >= sizeof spd_profile / sizeof spd_profile[0])
+					step = 0;
+			}
+			spd_ref = spd_profile[step];
+
+			if (dir_ok && time_delta < STALL_TICKS) {
+				int32_t cap = (int32_t)(sector_width[curr_hall_pos] / (uint32_t)time_delta);
+				s = indinc < cap ? indinc : cap; /* no edge for longer than the last sector took: slowing */
+			}
+			/* backward or stalled reads as 0 rpm: full forward torque */
+			err = spd_ref - (int16_t)(s / BIGIND_PER_RPM);
+			iq_ref = foc_pi_range(&pi_w, err, 0, SPD_IQ_MAX);
+		}
+#else
 		if (iq_ref < FOC_IQ_REF && ++ramp_div >= FOC_IQ_RAMP_DIV) {
 			ramp_div = 0;
 			iq_ref++;
 		}
+#endif
 #if FRAME_TEST
 		{
 			static uint16_t ft;

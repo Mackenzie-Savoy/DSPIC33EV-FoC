@@ -22,4 +22,7 @@ typedef struct {
 /* One step: returns kp*err + integral, clamped to +-limit, with anti-windup */
 int16_t foc_pi(foc_pi_t* pi, int16_t err, int16_t limit);
 
+/* Same, output and integrator clamped to [lo, hi] */
+int16_t foc_pi_range(foc_pi_t* pi, int16_t err, int16_t lo, int16_t hi);
+
 #endif /*__FOCALGO_H__*/
