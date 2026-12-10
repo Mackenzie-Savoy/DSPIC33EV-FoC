@@ -45,7 +45,8 @@ int16_t foc_cos(uint16_t angle)
 
 void foc_clarke_park(int16_t ia, int16_t ic, uint16_t theta, int16_t* id, int16_t* iq)
 {
-	/* Measured: the phase sensed as IC leads phase A by 120 deg,
+	/* Measured: the phase sensed as IC leads the one sensed as IA by 120 deg
+	 * (IA is on the phase PDC3 drives, IC on PDC1's: see HALL_Q_DEG in control.c),
 	 * so the lagging phase is ib = -(ia + ic):
 	 *   alpha = ia, beta = (ia + 2 ib) / sqrt(3) = -(ia + 2 ic) / sqrt(3)
 	 * For a current ia = sin(t), (alpha, beta) points at t - 90 deg, so
@@ -57,4 +58,44 @@ void foc_clarke_park(int16_t ia, int16_t ic, uint16_t theta, int16_t* id, int16_
 	int32_t c = foc_cos(theta);
 	*iq = (int16_t)((a * s - b * c) >> 15);
 	*id = (int16_t)(-((a * c + b * s) >> 15));
+}
+
+uint16_t foc_isqrt(uint32_t x)
+{
+	uint32_t r = 0, bit = 1UL << 30;
+	while (bit > x)
+		bit >>= 2;
+	while (bit) {
+		if (x >= r + bit) {
+			x -= r + bit;
+			r = (r >> 1) + bit;
+		} else
+			r >>= 1;
+		bit >>= 2;
+	}
+	return (uint16_t)r;
+}
+
+int16_t foc_pi(foc_pi_t* pi, int16_t err, int16_t limit)
+{
+	int32_t i = pi->integ;
+	int32_t lim8 = (int32_t)limit << 8;
+	int32_t out8 = (int32_t)pi->kp * err + i;
+	int32_t out;
+
+	/* Integrate only if that doesn't push an output already at its limit further out */
+	if (!((out8 >= lim8 && err > 0) || (out8 <= -lim8 && err < 0))) {
+		i += (int32_t)pi->ki * err;
+		if (i > lim8)
+			i = lim8;
+		else if (i < -lim8)
+			i = -lim8;
+		pi->integ = i;
+	}
+	out = ((int32_t)pi->kp * err + pi->integ) >> 8;
+	if (out > limit)
+		out = limit;
+	else if (out < -limit)
+		out = -limit;
+	return (int16_t)out;
 }
