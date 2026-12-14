@@ -61,7 +61,14 @@ static const uint32_t sector_width[6] = {SECTOR_ANGLE, SECTOR_ANGLE, SECTOR_ANGL
 /* Current-offset calibration at power-up, output held at zero volts meanwhile */
 #define CAL_SKIP (256)  /* ADC samples left to settle first */
 #define CAL_N (1024)    /* ADC samples averaged */
-#define TELEM_DIV (2)   /* send every Nth ADC sample */
+
+/* ADC sample point. The PWM is centre-aligned: the pulses sit around PWM1's counter = 0 and
+ * the middle of the zero vector is at counter = PHASE1 (6000). The phase current (inline
+ * INA240) ramps several amps across the pulses with only 7.4 uH per phase, and for this
+ * symmetric PWM it equals its period average at the middle of the zero vector. So the ADC is
+ * triggered once per period there (10 kHz) */
+#define ADC_TRIG (5910)
+#define TELEM_DIV (1)   /* every ADC sample: 10 kHz frames */
 
 /* Current control (FOC). FOC_MODE 0 keeps the open-loop drive (AMP_MAX, HALL_FIELD_FWD).
  * Units: currents in ADC counts (48.8 mA), voltages in duty counts (6000 = the supply,
@@ -70,17 +77,16 @@ static const uint32_t sector_width[6] = {SECTOR_ANGLE, SECTOR_ANGLE, SECTOR_ANGL
  * phase: L = 7.4 uH, R = 17 mOhm per phase (incl. MOSFETs).
  * Bandwidth 500 Hz: Kp = L w = 0.023 V/A, Ki = R w = 53 V/A/s, at 20 V and 10 kHz:
  *   Kp = 0.023 * 0.0488 / 0.00333 = 0.34 -> 87/256, Ki*Ts = 0.0053 * 14.65 = 0.078 -> 20/256
- * NOTE: the control ISR (PWM special event, master time base) runs at 20 kHz, not 10 kHz
- * (measured from the telemetry tick, 2026-12-10), so the integral gain is in fact twice
- * the design value. Left as is: the current loop tracks well with it. */
+ * NOTE: the control ISR (PWM special event, master time base) runs at 20 kHz, not 10 kHz */
 #ifndef FOC_MODE
 #define FOC_MODE 1
 #endif
 #define FOC_KP (87)
 #define FOC_KI (20)
-#define FOC_VLIM (430)      /* duty counts, ~1.43 V at 20 V: same voltage as the old AMP_MAX 8000 */
+#define FOC_VLIM (1000)     /* duty counts, 3.3 V at 20 V (was 430, the old AMP_MAX 8000). Hard ceiling 3464 = 6000/sqrt3 */
 #define FOC_IQ_REF (82)     /* ADC counts: 4 A of torque current */
 #define FOC_IQ_RAMP_DIV (50) /* PWM ticks per +1 count of the Iq ramp: 0 to 4 A in 0.2 s at 20 kHz */
+
 /* Speed loop (FOC_MODE 1, SPEED_LOOP 1): runs every SPD_DIV control ticks (1 kHz; ticks are 20 kHz) and sets iq_ref.
  * Speed from the hall extrapolation step indinc (bigind per tick), capped by
  * sector width / time since the last edge so it falls when the rotor slows.
@@ -91,7 +97,7 @@ static const uint32_t sector_width[6] = {SECTOR_ANGLE, SECTOR_ANGLE, SECTOR_ANGL
  *   about 0.0024 A s/rpm (0.049 counts s/rpm), mechanical time constant ~0.09 s.
  * Kp = 2 counts/rpm: ~40 rad/s crossover. Ki/Kp = 1/0.09 s cancels the mechanical pole:
  *   Ki = 2 * 11 * 0.001 = 0.022 counts/rpm per 1 ms step -> 6/256.
- * Iq clamped to [0, 8 A]: no braking torque, so no current pumped back into the supply. */
+ */
 #ifndef SPEED_LOOP
 #define SPEED_LOOP 1
 #endif
@@ -99,11 +105,17 @@ static const uint32_t sector_width[6] = {SECTOR_ANGLE, SECTOR_ANGLE, SECTOR_ANGL
 #define BIGIND_PER_RPM (895)
 #define SPD_KP (512)          /* Q8: 2 counts of iq per rpm of error */
 #define SPD_KI (6)            /* Q8, per 1 ms step */
-#define SPD_IQ_MAX (164)      /* ADC counts: 8 A */
+#define SPD_IQ_MAX (246)      /* ADC counts: 12 A (OC trip at 22 A) */
+#define SPD_IQ_MIN (-41)      /* ADC counts: -2 A braking */
 #define SPD_STEP_MS (2000)    /* test profile: each reference held this long, then the next */
-static const int16_t spd_profile[] = {100, 180, 60, 140}; /* rpm, CCW */
-#define OC_LIMIT (450)      /* ADC counts: 22 A on any phase ... */
-#define OC_SAMPLES (3)      /* ... for this many ADC samples in a row latches every MOSFET off */
+static const int16_t spd_profile[] = {150, 250, 350, 450, 250}; /* rpm, CCW */
+
+/* Diagnostic telemetry */
+#ifndef DIAG_PARITY
+#define DIAG_PARITY 0
+#endif
+#define OC_LIMIT (450)      /* ADC counts: 22 A on any phase */
+#define OC_SAMPLES (3)   
 
 /* Frame test build (FOC_MODE 1): set FRAME_TEST to 1. No current loop: a fixed, small voltage
  * of FRAME_TEST_V is applied along +d, +q, -d, -q of the rotor frame in turn, 1 s each, so the
@@ -179,6 +191,7 @@ static int16_t off_a, off_c; /* zero-current offsets, ADC counts relative to VRE
 static volatile int16_t meas_id, meas_iq;
 static volatile int16_t out_vd, out_vq; /* last FOC voltage command, duty counts */
 static volatile uint8_t oc_fault;      /* latched: all MOSFETs held off until reset */
+static volatile uint8_t adc_armed = 1; /* next PWM1 trigger may start a sample (see ADC_TRIG) */
 #if FOC_MODE
 static foc_pi_t pi_d = {FOC_KP, FOC_KI, 0};
 static foc_pi_t pi_q = {FOC_KP, FOC_KI, 0};
@@ -275,6 +288,7 @@ void __attribute__((__interrupt__, auto_psv)) _AD1Interrupt(void)
 
 	/* CH1 AN0 IA, CH2 AN1 VREF, CH3 AN2 IC. Zero current reads ~VREF */
 	LED_RED_SetLow();
+	adc_armed = 1;
 	curr_2 = ADC1BUF1;
 	curr_1 = ADC1BUF3;
 	vref = ADC1BUF2;
@@ -311,6 +325,9 @@ void __attribute__((__interrupt__, auto_psv)) _AD1Interrupt(void)
 		} else
 			oc_n = 0;
 	}
+#if DIAG_PARITY
+	static int16_t prev_ia, prev_ic;
+#endif
 #if L_TEST
 	if (ia > L_TEST_LIMIT || ia < -L_TEST_LIMIT)
 		ltest_trip = 1;
@@ -331,12 +348,21 @@ void __attribute__((__interrupt__, auto_psv)) _AD1Interrupt(void)
 		t.tick = tick16;
 		t.ia = ia;
 		t.ic = ic;
+#if DIAG_PARITY
+		t.id = prev_ia;
+		t.iq = prev_ic;
+#else
 		t.id = meas_id;
 		t.iq = meas_iq;
+#endif
 		t.theta_q = theta_q16;
 #if FOC_MODE
 #if SPEED_LOOP
+#if DIAG_PARITY
+		t.theta_f = (uint16_t)iq_ref;
+#else
 		t.theta_f = (uint16_t)spd_ref; /* speed-loop frames: reference rpm in place of vd */
+#endif
 #else
 		t.theta_f = (uint16_t)out_vd; /* FOC frames */
 #endif
@@ -347,14 +373,19 @@ void __attribute__((__interrupt__, auto_psv)) _AD1Interrupt(void)
 #endif
 		TELEM_Push(&t);
 	}
+#if DIAG_PARITY
+	prev_ia = ia;
+	prev_ic = ic;
+#endif
 }
 
 void __attribute__((interrupt, no_auto_psv)) _PWM1Interrupt()
 {
 	IFS5bits.PWM1IF = 0;
 
-	if (!AD1CON1bits.DONE)
-		return;
+	if (!adc_armed || !AD1CON1bits.DONE)
+		return; /* the second TRIG1 match of this period, or a conversion still running */
+	adc_armed = 0;
 	LED_RED_SetHigh();
 	AD1CON1bits.SAMP = 1;
 }
@@ -509,7 +540,7 @@ void __attribute__((interrupt, no_auto_psv)) _PWMSpEventMatchInterrupt()
 			}
 			/* backward or stalled reads as 0 rpm: full forward torque */
 			err = spd_ref - (int16_t)(s / BIGIND_PER_RPM);
-			iq_ref = foc_pi_range(&pi_w, err, 0, SPD_IQ_MAX);
+			iq_ref = foc_pi_range(&pi_w, err, SPD_IQ_MIN, SPD_IQ_MAX);
 		}
 #else
 		if (iq_ref < FOC_IQ_REF && ++ramp_div >= FOC_IQ_RAMP_DIV) {
@@ -597,15 +628,7 @@ void __attribute__((interrupt, no_auto_psv)) _PWMSpEventMatchInterrupt()
 	PDC2 = duty_c[1];
 	PDC3 = duty_c[2];
 
-	if (duty_c[0] > duty_c[1]) {
-		TRIG1 = duty_c[0] + 500;
-		PWMCON1bits.FLTIEN = 1;
-		PWMCON2bits.FLTIEN = 0;
-	} else {
-		TRIG2 = (duty_c[0] >> 1) + (duty_c[1] >> 1) + 500;
-		PWMCON1bits.FLTIEN = 0;
-		PWMCON2bits.FLTIEN = 1;
-	}
+	TRIG1 = ADC_TRIG; /* fixed; PWM_Initialize() runs after CONTROL_Initialize() and zeroes it */
 
 	/* bigind wraps every 60 electrical turns: *60 (mod 2^32) gives one turn per 2^32 */
 	theta_f16 = (uint16_t)((bigind * 60UL) >> 16);
