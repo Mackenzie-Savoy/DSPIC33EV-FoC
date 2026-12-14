@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "apiVersion": "1.0.0",
+  "author": "Mackenzie Savoy",
+  "name": "Apple FOC Telemetry",
+  "description": "Decodes the binary telemetry frames from uart1.c (phase currents, id/iq, angles, hall state).",
+  "extensions": {
+    "Apple FOC Telemetry": {
+      "type": "HighLevelAnalyzer",
+      "entryPoint": "HighLevelAnalyzer.Hla"
+    }
+  }
+}
