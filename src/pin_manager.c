@@ -104,6 +104,9 @@ void PIN_MANAGER_Initialize(void)
 	RPOR5bits.RP49R = 0x0001;   //RC1->UART1:U1TX
 	RPOR1bits.RP37R = 0x0001;   //RB5 (TP4)->UART1:U1TX, telemetry probe point
 	RPINR18bits.U1RXR = 0x0030; //RC0->UART1:U1RX
+	RPINR7bits.IC1R = 0x0027;   //RB7 (RP39, HALL_A)->IC1: hall edge timestamps
+	RPINR7bits.IC2R = 0x0038;   //RC8 (RP56, HALL_B)->IC2
+	RPINR8bits.IC3R = 0x0028;   //RB8 (RP40, HALL_C)->IC3
 
 	__builtin_write_OSCCONL(OSCCON | 0x40); // lock PPS
 }

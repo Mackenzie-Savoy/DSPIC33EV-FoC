@@ -68,7 +68,7 @@ static const uint32_t sector_width[6] = {SECTOR_ANGLE, SECTOR_ANGLE, SECTOR_ANGL
  * symmetric PWM it equals its period average at the middle of the zero vector. So the ADC is
  * triggered once per period there (10 kHz) */
 #define ADC_TRIG (5910)
-#define TELEM_DIV (1)   /* every ADC sample: 10 kHz frames */
+#define TELEM_DIV (2)   /* every 2nd ADC sample: 5 kHz frames (10 kHz drops frames) */
 
 /* Current control (FOC). FOC_MODE 0 keeps the open-loop drive (AMP_MAX, HALL_FIELD_FWD).
  * Units: currents in ADC counts (48.8 mA), voltages in duty counts (6000 = the supply,
@@ -77,19 +77,21 @@ static const uint32_t sector_width[6] = {SECTOR_ANGLE, SECTOR_ANGLE, SECTOR_ANGL
  * phase: L = 7.4 uH, R = 17 mOhm per phase (incl. MOSFETs).
  * Bandwidth 500 Hz: Kp = L w = 0.023 V/A, Ki = R w = 53 V/A/s, at 20 V and 10 kHz:
  *   Kp = 0.023 * 0.0488 / 0.00333 = 0.34 -> 87/256, Ki*Ts = 0.0053 * 14.65 = 0.078 -> 20/256
- * NOTE: the control ISR (PWM special event, master time base) runs at 20 kHz, not 10 kHz */
+ * NOTE: the control ISR runs at 20 kHz, not 10 kHz, so Ki per tick is halved to 10. */
 #ifndef FOC_MODE
 #define FOC_MODE 1
 #endif
 #define FOC_KP (87)
-#define FOC_KI (20)
-#define FOC_VLIM (1000)     /* duty counts, 3.3 V at 20 V (was 430, the old AMP_MAX 8000). Hard ceiling 3464 = 6000/sqrt3 */
+#define FOC_KI (10)
+/* Voltage limit, duty counts. Widest pulse sqrt3 * 3000 = 5196 counts keeps the switching edges
+ * clear of the ADC sample (ADC_TRIG). Hard ceiling 3464 = 6000/sqrt3. */
+#define FOC_VLIM (3000)
 #define FOC_IQ_REF (82)     /* ADC counts: 4 A of torque current */
 #define FOC_IQ_RAMP_DIV (50) /* PWM ticks per +1 count of the Iq ramp: 0 to 4 A in 0.2 s at 20 kHz */
 
 /* Speed loop (FOC_MODE 1, SPEED_LOOP 1): runs every SPD_DIV control ticks (1 kHz; ticks are 20 kHz) and sets iq_ref.
- * Speed from the hall extrapolation step indinc (bigind per tick), capped by
- * sector width / time since the last edge so it falls when the rotor slows.
+ * Speed: averaged over the last SPD_AVG_EDGES forward edges that fit in SPD_AVG_TICKS (at least
+ * one), capped by sector width / time since the last edge so it falls when the rotor slows.
  *   rpm = indinc * 20000 * 60 / (DEG_TO_BIGIND(360) * 15 pole pairs) = indinc / 895
  * Plant from the 2026-12-10 q-axis sweep (4 A at 4 angles, friction vs speed):
  *   iq ~= 1.0 A + 0.0274 A/rpm, i.e. 1.78 rpm per count at DC.
@@ -107,8 +109,11 @@ static const uint32_t sector_width[6] = {SECTOR_ANGLE, SECTOR_ANGLE, SECTOR_ANGL
 #define SPD_KI (6)            /* Q8, per 1 ms step */
 #define SPD_IQ_MAX (246)      /* ADC counts: 12 A (OC trip at 22 A) */
 #define SPD_IQ_MIN (-41)      /* ADC counts: -2 A braking */
-#define SPD_STEP_MS (2000)    /* test profile: each reference held this long, then the next */
-static const int16_t spd_profile[] = {150, 250, 350, 450, 250}; /* rpm, CCW */
+#define SPD_AVG_EDGES (6)     /* at most one electrical turn */
+#define SPD_AVG_TICKS (100)   /* 5 ms */
+#define SPD_RAMP (500)        /* rpm/s: the reference slews toward the target at this rate */
+#define SPD_STEP_MS (3000)    /* test profile: each target held this long, then the next */
+static const int16_t spd_profile[] = {300, 600, 900, 1050, 900, 600}; /* rpm, CCW */
 
 /* Diagnostic telemetry */
 #ifndef DIAG_PARITY
@@ -180,6 +185,241 @@ static uint8_t over_f;
 static uint8_t pwm_trigger;
 static uint8_t hall_valid; /* a trustworthy hall state has been read */
 static uint8_t dir_ok;     /* last hall edge was forward */
+static uint32_t edge_w[SPD_AVG_EDGES]; /* sector width (bigind) of the last forward edges ... */
+static uint16_t edge_t[SPD_AVG_EDGES]; /* ... and the ticks each took */
+static uint8_t edge_i, edge_n;
+
+/* Rotor angle tracking between hall edges (FOC). Once HALL_PLL_EDGES forward edges have been
+ * timed, rotind runs at the averaged speed and each edge only trims that speed, instead of
+ * snapping the angle to the edge (the polling jitter caused d-axis current kicks). */
+#ifndef HALL_PLL
+#define HALL_PLL 1
+#endif
+#define HALL_PLL_EDGES (SPD_AVG_EDGES) /* a full electrical turn timed */
+/* Share of each edge's error corrected over the next sector: 1/HALL_PLL_DIV */
+#ifndef HALL_PLL_DIV
+#define HALL_PLL_DIV (8)
+#endif
+#define HALL_PLL_MAX_ERR (SECTOR_ANGLE / 2) /* beyond this an edge is a miss */
+/* Single edges can be well off, so the error used is clamped, the rate change limited, and
+ * the angle only snaps to the edge after HALL_PLL_MISS misses in a row. */
+#ifndef HALL_PLL_CLAMP
+#define HALL_PLL_CLAMP (SECTOR_ANGLE / 6)   /* 10 deg */
+#endif
+#define HALL_PLL_RATE_LIM (16)              /* rate step at most 1/16 (6%) */
+#define HALL_PLL_MISS (3)
+/* Hall edge timestamps (FOC). Each hall line also feeds an input capture (IC1 A, IC2 B, IC3 C)
+ * on FP, giving the exact time since the edge instead of assuming half a tick. Captures older
+ * than HALL_IC_MAX_AGE fall back to half a tick. */
+#ifndef HALL_IC
+#define HALL_IC 1
+#endif
+#define HALL_IC_TICK (3000u)      /* FP cycles per 20 kHz tick */
+#define HALL_IC_MAX_AGE (4500u)   /* 1.5 ticks */
+/* Learned hall edge offsets (FOC). The edge errors repeat every mechanical turn (42 edges).
+ * Each edge gets an offset learned from the PLL error and added to the edge position; the
+ * mean is removed so HALL_Q keeps its meaning. Learning runs once, after HL_START_EDGES
+ * tracked edges, for HL_LEARN_EDGES, then the table is frozen (continuous learning drifted). */
+#ifndef HALL_LEARN
+#define HALL_LEARN 1
+#endif
+#define HALL_MECH_EDGES (42)
+#define HL_SHIFT (3)         /* learn 1/8 of the error per pass */
+#define HL_START_EDGES (450) /* ~1 s at 300 rpm */
+#define HL_LEARN_EDGES (16 * HALL_MECH_EDGES)
+#ifndef HALL_PLL_DIV_RUN
+#define HALL_PLL_DIV_RUN (4) /* HALL_PLL_DIV once the table is frozen */
+#endif
+#define HL_MAX ((int32_t)DEG_TO_BIGIND(8)) /* signed: compared with signed offsets */
+/* Diagnostic telemetry selectors for theta_f (first enabled wins) */
+#ifndef TELEM_ISR_T
+#define TELEM_ISR_T 1  /* longest control-ISR time since the last frame, FP cycles; bit 15 = overrun */
+#endif
+#ifndef TELEM_IC_AGE
+#define TELEM_IC_AGE 0 /* capture age at the last forward edge, FP cycles (0xFFFF = fallback) */
+#endif
+#ifndef TELEM_PLL_E
+#define TELEM_PLL_E 1  /* last PLL edge error, 0.01 deg */
+#endif
+#ifndef TELEM_VD
+#define TELEM_VD 0     /* commanded vd */
+#endif
+
+/* Modulation. 0: lowest phase clamped at 0 duty. 1: centred SVPWM around 3000. */
+#ifndef MOD_CENTERED
+#define MOD_CENTERED 0
+#endif
+
+/* Back-EMF 6th-harmonic compensation (FOC). The back-EMF's 5th and 7th harmonics appear in the
+ * rotor frame at -6 and +6 times the electrical angle, above the current loop's bandwidth.
+ * For k = +6, -6 the current error is demodulated by e^-jk.theta, integrated, and added to
+ * vd/vq as A e^j(k.theta + psi), psi being the current loop's modelled phase lag at 6x the
+ * electrical frequency (tabulated every 64 rpm; -psi for k = -6). Active from HC_MIN_RPM. */
+#ifndef HARM_COMP
+#define HARM_COMP 1
+#endif
+#define HC_MIN_RPM (350)
+#define HC_GAIN (32)       /* Q16 duty counts per current count per tick: ~30 ms to converge */
+#define HC_MAX (80)        /* duty counts per component, per harmonic */
+#ifndef HC_TRIM_DEG
+#define HC_TRIM_DEG (0)    /* added to psi if the loop delay turns out different */
+#endif
+static const uint16_t hc_psi_tab[32] = { /* index rpm / 64; 65536 = 360 deg */
+	49152, 53503, 57564, 61222, 64521, 2032, 4930, 7755, 10552, 13334, 16080, 18752,
+	21305, 23704, 25932, 27985, 29876, 31620, 33237, 34744, 36159, 37494, 38764, 39976,
+	41141, 42265, 43354, 44413, 45447, 46458, 47450, 48426};
+static int32_t hc_a[2][2]; /* [k = +6, -6][real, imag], Q16 duty counts */
+static uint8_t hc_on;      /* set at 1 kHz by harm_comp_params() */
+static uint16_t hc_psi;    /* phase lead for k = +6 at the present speed */
+static volatile uint8_t meas_new; /* the ADC ISR has updated meas_id/iq since the last tick */
+static volatile uint8_t adc_isr_busy; /* for the red LED busy marker */
+
+/* Speed-dependent part, from the 1 kHz speed loop (the rpm division is too slow per tick) */
+static void harm_comp_params(void)
+{
+	int32_t rpm = (int32_t)(((uint32_t)indinc * 1171u) >> 20); /* / BIGIND_PER_RPM (895) */
+	uint16_t psi;
+
+	hc_on = HARM_COMP && edge_n >= HALL_PLL_EDGES && rpm >= HC_MIN_RPM;
+	if (!hc_on)
+		return;
+	if (rpm >= 31 * 64) {
+		psi = hc_psi_tab[31];
+	} else {
+		uint16_t i = (uint16_t)(rpm >> 6), f = (uint16_t)(rpm & 63);
+		int16_t d = (int16_t)(hc_psi_tab[i + 1] - hc_psi_tab[i]); /* wrap-safe */
+		psi = hc_psi_tab[i] + (uint16_t)(((int32_t)d * f) >> 6);
+	}
+	hc_psi = psi + (uint16_t)((int32_t)HC_TRIM_DEG * 65536L / 360);
+}
+
+/* Adds the compensation for current errors ed, eq at rotor angle theta to *vd, *vq.
+ * Integrates only when fresh is set (a new ADC sample, 10 kHz); the output every tick. */
+static void harm_comp(int16_t ed, int16_t eq, uint16_t theta, uint8_t fresh, int16_t* vd, int16_t* vq)
+{
+	uint8_t k, n;
+
+	for (k = 0; k < 2; k++) {
+		uint16_t ph = (uint16_t)(6u * theta);
+		uint16_t po;
+		int16_t c, sn, ar, ai;
+		if (k)
+			ph = (uint16_t)(0u - ph);
+		if (hc_on && fresh) {
+			int32_t zr, zi;
+			c = foc_cos(ph);
+			sn = foc_sin(ph);
+			zr = (__builtin_mulss(ed, c) + __builtin_mulss(eq, sn)) >> 15; /* e . e^-j ph */
+			zi = (__builtin_mulss(eq, c) - __builtin_mulss(ed, sn)) >> 15;
+			hc_a[k][0] += zr * HC_GAIN;
+			hc_a[k][1] += zi * HC_GAIN;
+		}
+		for (n = 0; n < 2; n++) {
+			if (!hc_on)
+				hc_a[k][n] -= hc_a[k][n] >> 8; /* fade out over ~13 ms */
+			if (hc_a[k][n] > ((int32_t)HC_MAX << 16))
+				hc_a[k][n] = (int32_t)HC_MAX << 16;
+			else if (hc_a[k][n] < -((int32_t)HC_MAX << 16))
+				hc_a[k][n] = -((int32_t)HC_MAX << 16);
+		}
+		ar = (int16_t)(hc_a[k][0] >> 16);
+		ai = (int16_t)(hc_a[k][1] >> 16);
+		if (!ar && !ai)
+			continue;
+		po = ph + (k ? (uint16_t)(0u - hc_psi) : hc_psi);
+		c = foc_cos(po);
+		sn = foc_sin(po);
+		*vd += (int16_t)((__builtin_mulss(ar, c) - __builtin_mulss(ai, sn)) >> 15);
+		*vq += (int16_t)((__builtin_mulss(ar, sn) + __builtin_mulss(ai, c)) >> 15);
+	}
+}
+
+static int32_t pll_e;    /* last PLL edge error, bigind (diagnostic) */
+
+/* num / den on the hardware 32/16 divider (~20 cycles vs a few hundred for the library divide,
+ * which made the control ISR overrun its tick). Falls back to the library divide if the
+ * quotient does not fit. */
+static uint32_t div_u32_u16(uint32_t num, uint16_t den)
+{
+	if (!den)
+		return 0;
+	if ((num >> 16) < den)
+		return __builtin_divud(num, den); /* quotient fits 16 bits: exact */
+	if ((num >> 22) < den)
+		return (uint32_t)__builtin_divud(num >> 6, den) << 6; /* quotient >= 1024: <0.1% */
+	return num / den;
+}
+#if HALL_IC && TELEM_ISR_T
+static volatile uint16_t isr_max; /* longest control-ISR run since the last frame (diagnostic) */
+#endif
+#if HALL_LEARN
+static int32_t hl_c[HALL_MECH_EDGES]; /* learned offset of each edge in the cycle, bigind */
+static int32_t hl_sum;                /* sum of hl_c */
+static int32_t hl_mean;               /* hl_sum / HALL_MECH_EDGES, updated only while learning */
+static uint8_t hl_i;                  /* index of the edge last crossed */
+static uint16_t hl_n;                 /* tracked edges seen, up to the end of learning */
+static int32_t hl_corr(uint8_t i)
+{
+	return hl_c[i] - hl_mean;
+}
+#endif
+#if HALL_IC
+static uint8_t hall_raw_prev; /* last raw hall read, to see which line changed */
+static uint16_t ic_age;       /* FP cycles from the edge to this tick's read; 0xFFFF unknown */
+static uint16_t ic_age_edge;  /* ic_age at the last forward edge (diagnostic) */
+
+/* Newest capture per hall line. ic_drain runs every tick so the FIFOs never overflow;
+ * ic_age_of returns FP cycles since the capture, 0xFFFF if none or stale. */
+static uint16_t ic_last[3];
+static uint8_t ic_have[3];
+static void ic_drain(void)
+{
+	while (IC1CON1bits.ICBNE) { ic_last[0] = IC1BUF; ic_have[0] = 1; }
+	while (IC2CON1bits.ICBNE) { ic_last[1] = IC2BUF; ic_have[1] = 1; }
+	while (IC3CON1bits.ICBNE) { ic_last[2] = IC3BUF; ic_have[2] = 1; }
+}
+static uint16_t ic_age_of(uint8_t k)
+{
+	uint16_t now, age;
+	if (!ic_have[k])
+		return 0xFFFFu;
+	now = (k == 0) ? IC1TMR : (k == 1) ? IC2TMR : IC3TMR;
+	age = now - ic_last[k];
+	ic_have[k] = 0;
+	return age <= HALL_IC_MAX_AGE ? age : 0xFFFFu;
+}
+static void ic_init(void)
+{
+	/* free-running 16-bit timer on FP (ICTSEL 111), no sync (SYNCSEL 0), every edge (ICM 001) */
+	IC1CON1 = 0; IC2CON1 = 0; IC3CON1 = 0;
+	IC1CON2 = 0; IC2CON2 = 0; IC3CON2 = 0;
+	IC1CON1bits.ICTSEL = 7; IC2CON1bits.ICTSEL = 7; IC3CON1bits.ICTSEL = 7;
+	IC1CON1bits.ICM = 1; IC2CON1bits.ICM = 1; IC3CON1bits.ICM = 1;
+	IEC0bits.IC1IE = 0; IEC0bits.IC2IE = 0; IEC2bits.IC3IE = 0;
+	ic_drain();
+	ic_have[0] = ic_have[1] = ic_have[2] = 0;
+}
+#endif
+static uint8_t pll_miss; /* edges in a row beyond HALL_PLL_MAX_ERR */
+
+/* Speed in bigind per tick from the newest timed edges, as many as fit in max_ticks (at
+ * least one); 0 if none */
+static int32_t edge_speed(uint16_t max_ticks)
+{
+	uint32_t w = 0;
+	uint16_t n = 0;
+	uint8_t k = 0, j = edge_i;
+
+	while (k < edge_n) {
+		j = j ? j - 1 : SPD_AVG_EDGES - 1;
+		if (k && n + edge_t[j] > max_ticks)
+			break;
+		w += edge_w[j];
+		n += edge_t[j];
+		k++;
+	}
+	return n ? (int32_t)div_u32_u16(w, n) : 0;
+}
 
 /* Shared with the ADC ISR */
 static volatile uint16_t theta_f16; /* applied field angle, 65536 per electrical turn */
@@ -199,6 +439,7 @@ static int16_t iq_ref;
 #if SPEED_LOOP
 static foc_pi_t pi_w = {SPD_KP, SPD_KI, 0};
 static volatile int16_t spd_ref; /* rpm, for telemetry */
+static int32_t spd_ref_q8;       /* ramped reference, rpm * 256 */
 #endif
 #endif
 
@@ -232,6 +473,8 @@ static void hold_start_field(void)
 	rotind = HALL_Q + SECTOR_ANGLE * curr_hall_pos + edge_corr[curr_hall_pos] +
 		 sector_width[curr_hall_pos] / 2; /* mid-sector: within half a sector */
 	dir_ok = 0;
+	edge_n = 0;
+	pll_miss = 0;
 }
 
 static void hall_sync(uint8_t h)
@@ -263,6 +506,10 @@ void CONTROL_Initialize(void)
 	hall_valid = 0;
 	curr_hall_pos = prev_hall_pos = 0;
 	hold_start_field();
+#if HALL_IC
+	ic_init();
+	hall_raw_prev = read_hall();
+#endif
 	{
 		uint8_t last = 0, same = 0;
 		for (uint8_t i = 0; i < HALL_READ_TRIES && same < HALL_READ_STABLE; i++) {
@@ -287,7 +534,8 @@ void __attribute__((__interrupt__, auto_psv)) _AD1Interrupt(void)
 	IFS0bits.AD1IF = 0;
 
 	/* CH1 AN0 IA, CH2 AN1 VREF, CH3 AN2 IC. Zero current reads ~VREF */
-	LED_RED_SetLow();
+	adc_isr_busy = 1;
+	LED_RED_SetHigh(); /* red LED = a control ISR is running */
 	adc_armed = 1;
 	curr_2 = ADC1BUF1;
 	curr_1 = ADC1BUF3;
@@ -337,6 +585,7 @@ void __attribute__((__interrupt__, auto_psv)) _AD1Interrupt(void)
 		foc_clarke_park(ia, ic, theta_q16, &d, &q);
 		meas_id = d;
 		meas_iq = q;
+		meas_new = 1;
 	}
 
 	static uint8_t div;
@@ -361,7 +610,18 @@ void __attribute__((__interrupt__, auto_psv)) _AD1Interrupt(void)
 #if DIAG_PARITY
 		t.theta_f = (uint16_t)iq_ref;
 #else
+#if HALL_IC && TELEM_ISR_T
+		t.theta_f = isr_max;
+		isr_max = 0;
+#elif HALL_IC && TELEM_IC_AGE
+		t.theta_f = ic_age_edge;
+#elif TELEM_PLL_E
+		t.theta_f = (uint16_t)(int16_t)(pll_e / 1988); /* diagnostic: PLL edge error, 0.01 deg */
+#elif TELEM_VD
+		t.theta_f = (uint16_t)out_vd;  /* diagnostic: commanded vd (duty counts) */
+#else
 		t.theta_f = (uint16_t)spd_ref; /* speed-loop frames: reference rpm in place of vd */
+#endif
 #endif
 #else
 		t.theta_f = (uint16_t)out_vd; /* FOC frames */
@@ -377,6 +637,8 @@ void __attribute__((__interrupt__, auto_psv)) _AD1Interrupt(void)
 	prev_ia = ia;
 	prev_ic = ic;
 #endif
+	adc_isr_busy = 0;
+	LED_RED_SetLow();
 }
 
 void __attribute__((interrupt, no_auto_psv)) _PWM1Interrupt()
@@ -386,7 +648,6 @@ void __attribute__((interrupt, no_auto_psv)) _PWM1Interrupt()
 	if (!adc_armed || !AD1CON1bits.DONE)
 		return; /* the second TRIG1 match of this period, or a conversion still running */
 	adc_armed = 0;
-	LED_RED_SetHigh();
 	AD1CON1bits.SAMP = 1;
 }
 void __attribute__((interrupt, no_auto_psv)) _PWM2Interrupt()
@@ -413,6 +674,10 @@ void __attribute__((interrupt, no_auto_psv)) _PWM3Interrupt()
 void __attribute__((interrupt, no_auto_psv)) _PWMSpEventMatchInterrupt()
 {
 	IFS3bits.PSEMIF = 0;
+	LED_RED_SetHigh();
+#if HALL_IC && TELEM_ISR_T
+	uint16_t isr_t0 = IC1TMR;
+#endif
 
 #if !FOC_MODE
 	int32_t sin_val[3];
@@ -431,7 +696,7 @@ void __attribute__((interrupt, no_auto_psv)) _PWMSpEventMatchInterrupt()
 	tick++;
 	/* Extrapolate between edges: if the rotor slows,
 	 * the field waits at the next edge */
-	if (sector_adv < sector_width[curr_hall_pos]) {
+	if (sector_adv < sector_width[curr_hall_pos] + (HALL_PLL ? SECTOR_ANGLE / 4 : 0)) {
 		bigind += indinc;
 		rotind += indinc;
 		sector_adv += indinc;
@@ -439,6 +704,17 @@ void __attribute__((interrupt, no_auto_psv)) _PWMSpEventMatchInterrupt()
 
 	// Read all 3 hall sensors as a value from 0 to 7
 	hall_pos = (((uint8_t)HALL_A_GetValue()) << 2) | (((uint8_t)HALL_B_GetValue()) << 1) | (((uint8_t)HALL_C_GetValue()) << 0);
+#if HALL_IC
+	ic_drain();
+	ic_age = 0xFFFFu;
+	{
+		uint8_t ch = hall_pos ^ hall_raw_prev;
+		if (ch == 4) ic_age = ic_age_of(0);      /* A is bit 2 */
+		else if (ch == 2) ic_age = ic_age_of(1); /* B */
+		else if (ch == 1) ic_age = ic_age_of(2); /* C */
+		hall_raw_prev = hall_pos;
+	}
+#endif
 
 	/* 0 / 7 invalid, keep last position */
 	if (!hall_valid) {
@@ -464,16 +740,103 @@ void __attribute__((interrupt, no_auto_psv)) _PWMSpEventMatchInterrupt()
 		if (++time_delta == STALL_TICKS)
 			hold_start_field();
 	} else {
+#if HALL_LEARN
+		{
+			int16_t k = (int16_t)hl_i + (int16_t)hall_delta;
+			while (k < 0)
+				k += HALL_MECH_EDGES;
+			while (k >= HALL_MECH_EDGES)
+				k -= HALL_MECH_EDGES;
+			hl_i = (uint8_t)k;
+		}
+#endif
 		if (hall_delta == 1)
-			hall_speed = sector_width[exited_pos] / time_delta; /* measured width of the sector just crossed */
+			hall_speed = (int32_t)div_u32_u16(sector_width[exited_pos], (uint16_t)time_delta); /* measured width of the sector just crossed */
 		else
 			hall_speed = (hall_delta * (int32_t)SECTOR_ANGLE) / time_delta;
 		if (hall_delta > 0) {
 			/* Forward (CCW): lock the field to the rotor and extrapolate between edges */
 			uint32_t edge = SECTOR_ANGLE * curr_hall_pos + edge_corr[curr_hall_pos];
-			indinc = hall_speed;
+#if HALL_LEARN
+			int32_t hc_now = hl_corr(hl_i);
+			edge += (uint32_t)hc_now;
+#endif
+			if (hall_delta == 1 && dir_ok) { /* a full sector, timed from the previous edge */
+#if HALL_LEARN
+				edge_w[edge_i] = sector_width[exited_pos] + hc_now -
+						 hl_corr(hl_i ? hl_i - 1 : HALL_MECH_EDGES - 1);
+#else
+				edge_w[edge_i] = sector_width[exited_pos];
+#endif
+				edge_t[edge_i] = (uint16_t)time_delta;
+				if (++edge_i >= SPD_AVG_EDGES)
+					edge_i = 0;
+				if (edge_n < SPD_AVG_EDGES)
+					edge_n++;
+			}
+#if HALL_PLL
+			if (hall_delta == 1 && dir_ok && edge_n >= HALL_PLL_EDGES) {
+				/* Rotor travel since the edge: half a tick unless the capture gives the time */
+				uint32_t since = (uint32_t)(indinc / 2);
+#if HALL_IC
+				ic_age_edge = ic_age;
+				if (ic_age != 0xFFFFu)
+					/* indinc * age / 3000: age as Q16 of a tick (65536 / 3000 = 22370 / 1024) */
+					since = (((uint32_t)indinc >> 8) * (((uint32_t)ic_age * 22370u) >> 10)) >> 8;
+#endif
+				/* Angle error wrapped to +-half a turn (rotind is never reduced to one turn) */
+				int16_t e16 = (int16_t)(((HALL_Q + edge + since - rotind) * 60UL) >> 16);
+				int32_t e = ((int32_t)e16 * 34953L) >> 5; /* * 65536 / 60 without a divide */
+				pll_e = e;
+#if HALL_LEARN
+				if (hl_n < HL_START_EDGES + HL_LEARN_EDGES)
+					hl_n++;
+				if (hl_n > HL_START_EDGES && hl_n < HL_START_EDGES + HL_LEARN_EDGES &&
+				    e <= (int32_t)HALL_PLL_MAX_ERR && e >= -(int32_t)HALL_PLL_MAX_ERR) {
+					/* e = edge + offset - estimate: steady +e means the offset is too large */
+					int32_t c = hl_c[hl_i] - (e >> HL_SHIFT);
+					if (c > HL_MAX)
+						c = HL_MAX;
+					else if (c < -HL_MAX)
+						c = -HL_MAX;
+					hl_sum += c - hl_c[hl_i];
+					hl_c[hl_i] = c;
+					hl_mean = hl_sum / HALL_MECH_EDGES; /* learning only: ~1.5 s at 300 rpm */
+				}
+#endif
+				if ((e > (int32_t)HALL_PLL_MAX_ERR || e < -(int32_t)HALL_PLL_MAX_ERR) &&
+				    ++pll_miss >= HALL_PLL_MISS) {
+					/* consistently far off: lost, believe the edges */
+					indinc = hall_speed;
+					rotind = HALL_Q + edge;
+					pll_miss = 0;
+				} else {
+					int32_t sp = edge_speed(0xFFFFu), dr, lim = sp >> 4; /* 1/HALL_PLL_RATE_LIM */
+					if (e <= (int32_t)HALL_PLL_MAX_ERR && e >= -(int32_t)HALL_PLL_MAX_ERR)
+						pll_miss = 0;
+					if (e > (int32_t)HALL_PLL_CLAMP)
+						e = HALL_PLL_CLAMP;
+					else if (e < -(int32_t)HALL_PLL_CLAMP)
+						e = -(int32_t)HALL_PLL_CLAMP;
+#if HALL_LEARN
+					/* hardware 32/16 divide, in units of 16 bigind so the quotient fits */
+					dr = (int32_t)__builtin_divsd(e >> 4, (int16_t)((hl_n >= HL_START_EDGES + HL_LEARN_EDGES ? HALL_PLL_DIV_RUN : HALL_PLL_DIV) * time_delta)) << 4;
+#else
+					dr = e / (HALL_PLL_DIV * time_delta);
+#endif
+					if (dr > lim)
+						dr = lim;
+					else if (dr < -lim)
+						dr = -lim;
+					indinc = sp + dr;
+				}
+			} else
+#endif
+			{
+				indinc = hall_speed;
+				rotind = HALL_Q + edge; /* edge = start of the sector */
+			}
 			bigind = HALL_FIELD_FWD + edge;
-			rotind = HALL_Q + edge; /* edge = start of the sector */
 			sector_adv = 0;
 			dir_ok = 1;
 		} else {
@@ -508,22 +871,25 @@ void __attribute__((interrupt, no_auto_psv)) _PWMSpEventMatchInterrupt()
 		/* zero volts, nothing remembered */
 		pi_d.integ = pi_q.integ = 0;
 		iq_ref = 0;
+		hc_a[0][0] = hc_a[0][1] = hc_a[1][0] = hc_a[1][1] = 0;
+		hc_on = 0;
 #if SPEED_LOOP
 		pi_w.integ = 0;
 		spd_ref = 0;
+		spd_ref_q8 = 0;
 #endif
 		out_vd = out_vq = 0;
 		duty_c[0] = duty_c[1] = duty_c[2] = 0;
 	} else {
 		static uint8_t ramp_div;
-		int16_t vd, vq, vq_lim, v[3], vmin;
+		int16_t vd, vq, vq_lim, v[3], vmin, vmax;
 		uint16_t th;
 
 #if SPEED_LOOP && !FRAME_TEST
 		if (++ramp_div >= SPD_DIV) {
 			static uint16_t ms;
 			static uint8_t step;
-			int32_t s = 0;
+			int32_t s = 0, tgt;
 			int16_t err;
 
 			ramp_div = 0;
@@ -532,15 +898,28 @@ void __attribute__((interrupt, no_auto_psv)) _PWMSpEventMatchInterrupt()
 				if (++step >= sizeof spd_profile / sizeof spd_profile[0])
 					step = 0;
 			}
-			spd_ref = spd_profile[step];
+			/* Slew the reference toward the target at SPD_RAMP */
+			tgt = (int32_t)spd_profile[step] << 8;
+			if (spd_ref_q8 < tgt - SPD_RAMP * 256L / 1000)
+				spd_ref_q8 += SPD_RAMP * 256L / 1000;
+			else if (spd_ref_q8 > tgt + SPD_RAMP * 256L / 1000)
+				spd_ref_q8 -= SPD_RAMP * 256L / 1000;
+			else
+				spd_ref_q8 = tgt;
+			spd_ref = (int16_t)(spd_ref_q8 >> 8);
 
 			if (dir_ok && time_delta < STALL_TICKS) {
-				int32_t cap = (int32_t)(sector_width[curr_hall_pos] / (uint32_t)time_delta);
-				s = indinc < cap ? indinc : cap; /* no edge for longer than the last sector took: slowing */
+				s = edge_speed(SPD_AVG_TICKS);
+				if (!s)
+					s = indinc;
+				/* no edge for longer than that sector took: slowing (compare, divide only then) */
+				if ((uint32_t)s * (uint32_t)time_delta > sector_width[curr_hall_pos])
+					s = (int32_t)div_u32_u16(sector_width[curr_hall_pos], (uint16_t)time_delta);
 			}
 			/* backward or stalled reads as 0 rpm: full forward torque */
-			err = spd_ref - (int16_t)(s / BIGIND_PER_RPM);
+			err = spd_ref - (int16_t)(((uint32_t)s * 1171u) >> 20); /* / BIGIND_PER_RPM (895) */
 			iq_ref = foc_pi_range(&pi_w, err, SPD_IQ_MIN, SPD_IQ_MAX);
+			harm_comp_params();
 		}
 #else
 		if (iq_ref < FOC_IQ_REF && ++ramp_div >= FOC_IQ_RAMP_DIV) {
@@ -563,6 +942,16 @@ void __attribute__((interrupt, no_auto_psv)) _PWMSpEventMatchInterrupt()
 		vd = foc_pi(&pi_d, 0 - meas_id, FOC_VLIM);
 		vq_lim = (int16_t)foc_isqrt((uint32_t)((int32_t)FOC_VLIM * FOC_VLIM - (int32_t)vd * vd));
 		vq = foc_pi(&pi_q, iq_ref - meas_iq, vq_lim);
+		harm_comp((int16_t)(0 - meas_id), (int16_t)(iq_ref - meas_iq), (uint16_t)((rotind * 60UL) >> 16), meas_new, &vd, &vq);
+		meas_new = 0;
+		if (vd > FOC_VLIM)
+			vd = FOC_VLIM;
+		else if (vd < -FOC_VLIM)
+			vd = -FOC_VLIM;
+		if (vq > FOC_VLIM)
+			vq = FOC_VLIM;
+		else if (vq < -FOC_VLIM)
+			vq = -FOC_VLIM;
 #endif
 		out_vd = vd;
 		out_vq = vq;
@@ -572,15 +961,25 @@ void __attribute__((interrupt, no_auto_psv)) _PWMSpEventMatchInterrupt()
 		/* Phase i at th + i*120 deg, as the open-loop table: v = vq sin - vd cos
 		 * (d axis is 90 deg behind q, positive id = current lagging q) */
 		vmin = INT16_MAX;
+		vmax = INT16_MIN;
 		for (i = 0; i < 3; i++) {
 			uint16_t a = th + (uint16_t)(i * 21845u);
 			v[i] = (int16_t)(((int32_t)vq * foc_sin(a) - (int32_t)vd * foc_cos(a)) >> 15);
 			if (v[i] < vmin)
 				vmin = v[i];
+			if (v[i] > vmax)
+				vmax = v[i];
 		}
+#if MOD_CENTERED
+		/* Centred SVPWM: all three phases switch every period around half duty */
+		for (i = 0; i < 3; i++)
+			duty_c[i] = (uint16_t)(v[i] - ((vmax + vmin) >> 1) + 3000);
+#else
 		/* Lowest phase at 0 duty: same line voltages, full range (as the open-loop drive) */
 		for (i = 0; i < 3; i++)
 			duty_c[i] = (uint16_t)(v[i] - vmin);
+		(void)vmax;
+#endif
 	}
 #else
 	// Generating the phase and duty
@@ -635,4 +1034,17 @@ void __attribute__((interrupt, no_auto_psv)) _PWMSpEventMatchInterrupt()
 	theta_q16 = (uint16_t)((rotind * 60UL) >> 16);
 	tick16 = (uint16_t)tick;
 	telem_flags = (hall_pos & 0x07) | (dir_ok ? 0x08 : 0);
+#if HALL_IC && TELEM_ISR_T
+	{
+		uint16_t d = IC1TMR - isr_t0;
+		if (d > 0x7FFF)
+			d = 0x7FFF;
+		if (IFS3bits.PSEMIF)
+			d |= 0x8000;
+		if ((d & 0x7FFF) > (isr_max & 0x7FFF) || (d & 0x8000))
+			isr_max = d | (isr_max & 0x8000);
+	}
+#endif
+	if (!adc_isr_busy)
+		LED_RED_SetLow(); /* else this preempted the ADC ISR, which clears it */
 }
