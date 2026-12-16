@@ -70,7 +70,7 @@ void PIN_MANAGER_Initialize(void)
 	***************************************************************************/
 	TRISA = 0x0117;
 	TRISB = 0x03CD; // RB7 HALLA, RB8 HALLC in; RB5 (TP4) out for U1TX telemetry
-	TRISC = 0x0101; // RC0 U1RX, RC8 HALLB inputs
+	TRISC = 0x0101; // RC0 C1RX, RC8 HALLB inputs; RC1 C1TX out
 
 	/****************************************************************************
 	* Setting the Weak Pull Up and Weak Pull Down SFR(s)
@@ -101,9 +101,9 @@ void PIN_MANAGER_Initialize(void)
 	***************************************************************************/
 	__builtin_write_OSCCONL(OSCCON & 0xbf); // unlock PPS
 
-	RPOR5bits.RP49R = 0x0001;   //RC1->UART1:U1TX
+	RPOR5bits.RP49R = 0x000E;   //RC1->ECAN1:C1TX
 	RPOR1bits.RP37R = 0x0001;   //RB5 (TP4)->UART1:U1TX, telemetry probe point
-	RPINR18bits.U1RXR = 0x0030; //RC0->UART1:U1RX
+	RPINR26bits.C1RXR = 0x0030; //RC0->ECAN1:C1RX
 	RPINR7bits.IC1R = 0x0027;   //RB7 (RP39, HALL_A)->IC1: hall edge timestamps
 	RPINR7bits.IC2R = 0x0038;   //RC8 (RP56, HALL_B)->IC2
 	RPINR8bits.IC3R = 0x0028;   //RB8 (RP40, HALL_C)->IC3

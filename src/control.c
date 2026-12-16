@@ -112,8 +112,7 @@ static const uint32_t sector_width[6] = {SECTOR_ANGLE, SECTOR_ANGLE, SECTOR_ANGL
 #define SPD_AVG_EDGES (6)     /* at most one electrical turn */
 #define SPD_AVG_TICKS (100)   /* 5 ms */
 #define SPD_RAMP (500)        /* rpm/s: the reference slews toward the target at this rate */
-#define SPD_STEP_MS (3000)    /* test profile: each target held this long, then the next */
-static const int16_t spd_profile[] = {300, 600, 900, 1050, 900, 600}; /* rpm, CCW */
+#define SPD_MAX_RPM (1200)    /* setpoints over CAN are clamped to 0..SPD_MAX_RPM (CCW only) */
 
 /* Diagnostic telemetry */
 #ifndef DIAG_PARITY
@@ -402,8 +401,7 @@ static void ic_init(void)
 #endif
 static uint8_t pll_miss; /* edges in a row beyond HALL_PLL_MAX_ERR */
 
-/* Speed in bigind per tick from the newest timed edges, as many as fit in max_ticks (at
- * least one); 0 if none */
+/* Speed in bigind per tick from the newest timed edges, 0 if none */
 static int32_t edge_speed(uint16_t max_ticks)
 {
 	uint32_t w = 0;
@@ -442,6 +440,22 @@ static volatile int16_t spd_ref; /* rpm, for telemetry */
 static int32_t spd_ref_q8;       /* ramped reference, rpm * 256 */
 #endif
 #endif
+#if SPEED_LOOP
+static volatile int16_t spd_target; /* rpm, set over CAN */
+#endif
+
+void CONTROL_SetSpeed(int16_t rpm)
+{
+#if SPEED_LOOP
+	if (rpm < 0)
+		rpm = 0;
+	else if (rpm > SPD_MAX_RPM)
+		rpm = SPD_MAX_RPM;
+	spd_target = rpm;
+#else
+	(void)rpm;
+#endif
+}
 
 /* Every MOSFET off (override, data 0) and stays off: a fault with the motor turning must not
  * short it through the low sides */
@@ -887,19 +901,12 @@ void __attribute__((interrupt, no_auto_psv)) _PWMSpEventMatchInterrupt()
 
 #if SPEED_LOOP && !FRAME_TEST
 		if (++ramp_div >= SPD_DIV) {
-			static uint16_t ms;
-			static uint8_t step;
 			int32_t s = 0, tgt;
 			int16_t err;
 
 			ramp_div = 0;
-			if (++ms >= SPD_STEP_MS) {
-				ms = 0;
-				if (++step >= sizeof spd_profile / sizeof spd_profile[0])
-					step = 0;
-			}
 			/* Slew the reference toward the target at SPD_RAMP */
-			tgt = (int32_t)spd_profile[step] << 8;
+			tgt = (int32_t)spd_target << 8;
 			if (spd_ref_q8 < tgt - SPD_RAMP * 256L / 1000)
 				spd_ref_q8 += SPD_RAMP * 256L / 1000;
 			else if (spd_ref_q8 > tgt + SPD_RAMP * 256L / 1000)

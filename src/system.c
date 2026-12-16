@@ -64,6 +64,7 @@
 #include "system.h"
 #include "interrupt_manager.h"
 #include "uart1.h"
+#include "can1.h"
 #include "adc1.h"
 #include "pwm.h"
 #include "control.h"
@@ -75,6 +76,7 @@ void SYSTEM_Initialize(void)
 	CONTROL_Initialize();
 	INTERRUPT_Initialize();
 	UART1_Initialize();
+	CAN1_Initialize();
 	ADC1_Initialize();
 	PWM_Initialize();
 
