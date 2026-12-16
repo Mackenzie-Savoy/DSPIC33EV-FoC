@@ -5,7 +5,7 @@
 
 void UART1_Initialize(void);
 
-/* Binary telemetry on U1TX (TP4 / RB5, and RC1), 3 Mbaud 8N1. Frame, 21 bytes, little-endian:
+/* Binary telemetry on U1TX (TP4 / RB5), 3 Mbaud 8N1. Frame, 21 bytes, little-endian:
  *   [0]  0xA5, [1] 0x5A  sync
  *   [2]  seq    u8   +1 per frame attempted (gaps = dropped frames)
  *   [3]  flags  u8   bits 0-2 raw hall (A<<2|B<<1|C), bit 3 forward-locked, bit 4 overcurrent fault,
