@@ -1,15 +1,21 @@
 /* NUCLEO-F042K6 + MCP2515/TJA1050 module: CAN test node for The Apple (dsPIC33EV).
  *
  * - MCP2515 at 500 kbit/s (8 MHz crystal), Normal mode: acknowledges and receives every frame.
- * - Received frames are printed on the ST-LINK virtual COM port (115200 8N1, PuTTY).
- * - Typed commands send frames (see help()).
+ * - Received frames are printed on the ST-LINK virtual COM port (115200 8N1, PuTTY), except the
+ *   motor status (0x101, 10 Hz), which is decoded: printed when its flags change, on 'p', or twice
+ *   a second with the monitor ('m') on.
+ * - Typed commands send frames (see help()). The speed command is repeated every 100 ms until
+ *   'x': the motor stops by itself if it hears nothing for 500 ms.
+ * - Raw mode ('R 1', used by tools/can_ui.py): every received frame is printed as
+ *   "F <id hex> <data hex>", with no echo, prompt or decoding.
  *
- * SPI is bit-banged at ~20 kHz on 5 V tolerant pins, open-drain outputs with external pull-ups to 5 V:
+ * SPI is bit-banged at ~50 kHz on 5 V tolerant pins, open-drain outputs with external pull-ups to 5 V:
  *   D9  PA8  -> SCK   (47k to 5 V)
  *   D11 PB5  -> SI    (47k to 5 V)
  *   D10 PA11 -> CS    (47k to 5 V)
  *   D12 PB4  <- SO    (direct)
- * 47k with ~30 pF rises past the MCP2515's 0.7 VDD in ~2 us; the 25 us half clock leaves margin.
+ * 47k with ~30 pF rises past the MCP2515's 0.7 VDD in ~2 us; the 10 us half clock leaves 5x margin
+ * (25 us dropped capture frames: ~9 ms per received frame kept the node ~90% busy).
  * Clock: HSI 8 MHz, no PLL. LD3 (PB3) toggles on every received frame. */
 #include <stdint.h>
 
@@ -82,7 +88,10 @@
 #define CNF2_500K 0x91
 #define CNF3_500K 0x01
 
-#define SPEED_CMD_ID 0x200 /* speed command: int16 rpm, little-endian */
+#define SPEED_CMD_ID 0x200 /* speed command: int16 real rpm, little-endian */
+#define STATUS_ID 0x101    /* motor status: int16 rpm, int16 target, int16 iq 0.01 A, flags, counter */
+#define SPEED_REPEAT_MS 100
+#define CAPTURE_ID 0x201   /* capture request: uint8 decimation */
 #define TEST_ID 0x321
 
 /* ---------- time ---------- */
@@ -177,7 +186,7 @@ static int uart_getc(void) /* -1 if nothing */
 }
 
 /* ---------- bit-banged SPI, mode 0 ---------- */
-#define SPI_HALF_US (25) /* half SCK period: ~20 kHz, for the 47k pull-ups */
+#define SPI_HALF_US (10) /* half SCK period: ~50 kHz, for the 47k pull-ups */
 
 static void spi_delay(void)
 {
@@ -307,6 +316,78 @@ static void print_frame(const uint8_t* b) /* SIDH SIDL EID8 EID0 DLC D0..D7 */
 	uart_puts("\"\n");
 }
 
+static uint8_t raw_mode;
+
+static void print_raw(const uint8_t* b)
+{
+	uint8_t n = b[4] & 0x0F;
+	if (n > 8)
+		n = 8;
+	uart_puts("F ");
+	put_hex(((uint32_t)b[0] << 3) | (b[1] >> 5), 3);
+	uart_putc(' ');
+	for (int i = 0; i < n; i++)
+		put_hex(b[5 + i], 2);
+	uart_puts("\n");
+}
+
+/* ---------- motor status ---------- */
+static uint8_t st_data[8], st_valid, st_flags_shown = 0xFF, monitor;
+static uint32_t st_ms, st_print_ms;
+
+static void print_status(void)
+{
+	static const char* const names[] = {"OVERCURRENT", "TIMEOUT", "NO_HALL", "ISR_OVERRUN", "LEARNING"};
+	int16_t rpm = (int16_t)(st_data[0] | (st_data[1] << 8));
+	int16_t tgt = (int16_t)(st_data[2] | (st_data[3] << 8));
+	int16_t iq = (int16_t)(st_data[4] | (st_data[5] << 8));
+	uint8_t f = st_data[6];
+
+	if (!st_valid) {
+		uart_puts("no status received yet\n");
+		return;
+	}
+	uart_puts("[");
+	put_dec((int32_t)st_ms);
+	uart_puts(" ms] motor ");
+	put_dec(rpm);
+	uart_puts(" rpm (target ");
+	put_dec(tgt);
+	uart_puts(")  iq ");
+	if (iq < 0) {
+		uart_putc('-');
+		iq = (int16_t)-iq;
+	}
+	put_dec(iq / 100);
+	uart_putc('.');
+	uart_putc((char)('0' + (iq / 10) % 10));
+	uart_putc((char)('0' + iq % 10));
+	uart_puts(" A  flags");
+	if (!f)
+		uart_puts(" none");
+	for (int i = 0; i < 5; i++)
+		if (f & (1u << i)) {
+			uart_putc(' ');
+			uart_puts(names[i]);
+		}
+	uart_puts("\n");
+}
+
+static void status_frame(const uint8_t* b)
+{
+	volatile uint8_t* d = st_data;
+
+	for (int i = 0; i < 8; i++)
+		d[i] = b[5 + i];
+	st_valid = 1;
+	st_ms = ms;
+	if (st_data[6] != st_flags_shown || (monitor && ms - st_print_ms >= 500)) {
+		st_flags_shown = st_data[6];
+		st_print_ms = ms;
+		print_status();
+	}
+}
+
 static void mcp_poll_rx(void)
 {
 	uint8_t st = mcp_status();
@@ -319,16 +400,22 @@ static void mcp_poll_rx(void)
 			for (int i = 0; i < 13; i++)
 				b[i] = spi_xfer(0);
 			cs(0);
-			print_frame(b);
+			if (raw_mode)
+				print_raw(b);
+			else if ((((uint16_t)b[0] << 3) | (b[1] >> 5)) == STATUS_ID && !(b[1] & 0x08) && (b[4] & 0x0F) == 8)
+				status_frame(b);
+			else
+				print_frame(b);
 			BSRR(GPIOB) = (ODR(GPIOB) & (1u << LED_PIN)) ? (1u << (LED_PIN + 16)) : (1u << LED_PIN);
 		}
 	}
 }
 
-static void mcp_send(uint16_t id, const uint8_t* data, uint8_t len)
+static void mcp_send_q(uint16_t id, const uint8_t* data, uint8_t len, int quiet)
 {
 	if (mcp_read(TXB0CTRL) & 0x08) {
-		uart_puts("TX busy: previous frame not acknowledged, aborting it\n");
+		if (!quiet)
+			uart_puts("TX busy: previous frame not acknowledged, aborting it\n");
 		mcp_write(TXB0CTRL, 0x00);
 	}
 	cs(1);
@@ -344,6 +431,8 @@ static void mcp_send(uint16_t id, const uint8_t* data, uint8_t len)
 	cs(1);
 	spi_xfer(MCP_RTS_TX0);
 	cs(0);
+	if (quiet)
+		return;
 	uart_puts("TX id 0x");
 	put_hex(id, 3);
 	uart_puts(" dlc ");
@@ -356,11 +445,25 @@ static void mcp_send(uint16_t id, const uint8_t* data, uint8_t len)
 	uart_puts("\n");
 }
 
+static void mcp_send(uint16_t id, const uint8_t* data, uint8_t len)
+{
+	mcp_send_q(id, data, len, 0);
+}
+
 /* ---------- commands ---------- */
+static int speed_repeat;
+static uint8_t speed_data[4], speed_len = 2;
+static uint32_t speed_ms;
 static void help(void)
 {
 	uart_puts("Commands:\n"
-		  "  s <rpm>  send a speed command (id 0x200, int16 rpm little-endian)\n"
+		  "  s <rpm> [ramp]  speed in real rpm (id 0x200), optional ramp in rpm/s,\n"
+		  "           repeated every 100 ms\n"
+		  "  x        stop repeating it (the motor stops itself after 500 ms)\n"
+		  "  p        print the latest motor status (id 0x101)\n"
+		  "  m        status monitor on/off (twice a second)\n"
+		  "  c <n>    capture 256 current samples, every n-th at 10 kHz (id 0x201)\n"
+		  "  R <0|1>  raw mode for tools/can_ui.py: frames as hex, no echo\n"
 		  "  t        send a test frame (id 0x321, \"NucleoOK\")\n"
 		  "  e        show MCP2515 error counters and flags\n"
 		  "  r        re-initialise the MCP2515\n"
@@ -388,15 +491,62 @@ static void command(const char* line)
 	int32_t v;
 
 	switch (line[0]) {
-	case 's':
-		if (!parse_int(line + 1, &v) || v < -32768 || v > 32767) {
-			uart_puts("usage: s <rpm>\n");
+	case 's': {
+		const char* p = line + 1;
+		int32_t ramp;
+		if (!parse_int(p, &v) || v < -32768 || v > 32767) {
+			uart_puts("usage: s <rpm> [ramp rpm/s]\n");
 			break;
 		}
-		{
-			uint8_t d[2] = {(uint8_t)(v & 0xFF), (uint8_t)((v >> 8) & 0xFF)};
-			mcp_send(SPEED_CMD_ID, d, 2);
+		while (*p == ' ')
+			p++;
+		while (*p && *p != ' ') /* skip the rpm */
+			p++;
+		speed_data[0] = (uint8_t)(v & 0xFF);
+		speed_data[1] = (uint8_t)((v >> 8) & 0xFF);
+		speed_len = 2;
+		if (parse_int(p, &ramp)) {
+			if (ramp < 1 || ramp > 65535) {
+				uart_puts("ramp must be 1..65535 rpm/s\n");
+				break;
+			}
+			speed_data[2] = (uint8_t)(ramp & 0xFF);
+			speed_data[3] = (uint8_t)(ramp >> 8);
+			speed_len = 4;
 		}
+		mcp_send(SPEED_CMD_ID, speed_data, speed_len);
+		speed_repeat = 1;
+		speed_ms = ms;
+		break;
+	}
+	case 'x':
+		speed_repeat = 0;
+		uart_puts("speed command no longer repeated\n");
+		break;
+	case 'p':
+		print_status();
+		break;
+	case 'c': {
+		uint8_t d[1];
+		if (!parse_int(line + 1, &v))
+			v = 1;
+		if (v < 1 || v > 255) {
+			uart_puts("usage: c <1..255>\n");
+			break;
+		}
+		d[0] = (uint8_t)v;
+		mcp_send(CAPTURE_ID, d, 1);
+		break;
+	}
+	case 'R':
+		if (!parse_int(line + 1, &v))
+			v = 1;
+		raw_mode = v != 0;
+		uart_puts(raw_mode ? "raw mode on\n" : "raw mode off\n");
+		break;
+	case 'm':
+		monitor = !monitor;
+		uart_puts(monitor ? "monitor on\n" : "monitor off\n");
 		break;
 	case 't': {
 		static const uint8_t d[8] = {'N', 'u', 'c', 'l', 'e', 'o', 'O', 'K'};
@@ -477,21 +627,29 @@ int main(void)
 	for (;;) {
 		int c;
 		mcp_poll_rx();
+		if (speed_repeat && ms - speed_ms >= SPEED_REPEAT_MS) {
+			speed_ms = ms;
+			mcp_send_q(SPEED_CMD_ID, speed_data, speed_len, 1);
+		}
 		c = uart_getc();
 		if (c < 0)
 			continue;
 		if (c == '\r' || c == '\n') {
-			uart_puts("\n");
+			if (!raw_mode)
+				uart_puts("\n");
 			line[n] = 0;
 			command(line);
 			n = 0;
-			uart_puts("> ");
+			if (!raw_mode)
+				uart_puts("> ");
 		} else if ((c == 8 || c == 127) && n) {
 			n--;
-			uart_puts("\b \b");
+			if (!raw_mode)
+				uart_puts("\b \b");
 		} else if (c >= 32 && n < (int)sizeof(line) - 1) {
 			line[n++] = (char)c;
-			uart_putc((char)c);
+			if (!raw_mode)
+				uart_putc((char)c);
 		}
 	}
 }
